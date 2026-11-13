@@ -1,9 +1,15 @@
 <?php
 
+// "sent", "throttled" e "user" têm o MESMO texto de propósito: responder
+// diferente revelaria se o e-mail tem cadastro (enumeração de usuários,
+// OWASP). O Fortify usa App\Http\Responses\PedidoDeRecuperacaoResponse; estes
+// textos são a segunda barreira, caso algum código use o broker de senhas direto.
+$generica = 'Se o e-mail estiver cadastrado, você vai receber as instruções para criar uma nova senha em alguns minutos. Confira também a caixa de spam.';
+
 return [
-    'reset' => 'Sua senha foi redefinida com sucesso!',
-    'sent' => 'Enviamos o link de redefinição de senha para o seu e-mail.',
-    'throttled' => 'Aguarde um momento antes de tentar novamente.',
-    'token' => 'Este link de redefinição de senha é inválido ou já expirou.',
-    'user' => 'Não encontramos nenhuma conta com esse endereço de e-mail.',
+    'reset' => 'Senha redefinida! Agora é só entrar com a nova senha.',
+    'sent' => $generica,
+    'throttled' => $generica,
+    'token' => 'Este link de redefinição de senha é inválido ou já expirou. Peça um novo em "Esqueci minha senha".',
+    'user' => $generica,
 ];

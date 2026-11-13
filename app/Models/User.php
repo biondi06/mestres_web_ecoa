@@ -109,6 +109,20 @@ class User extends Authenticatable
         );
     }
 
+    /**
+     * Envia o e-mail de recuperação DEPOIS de responder ao navegador.
+     *
+     * Enviar o e-mail leva tempo e só acontece quando o e-mail tem conta.
+     * Se o envio fosse durante a requisição, a demora da resposta revelaria
+     * quem tem cadastro, mesmo com a mensagem igual para todos (enumeração por
+     * tempo de resposta, OWASP Forgot Password Cheat Sheet). A notificação e
+     * o log do pedido (requisito 2.6) continuam iguais.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        dispatch(fn () => $this->notify(new \Illuminate\Auth\Notifications\ResetPassword($token)))->afterResponse();
+    }
+
     public function temPerfil(Perfil $perfil): bool
     {
         return $this->perfilEnum() === $perfil;

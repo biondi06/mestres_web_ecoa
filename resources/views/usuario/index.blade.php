@@ -51,7 +51,7 @@
                     @foreach ($usuarios as $conta)
                         @php $ehVoce = $conta->is(auth()->user()); @endphp
                         <tr @class(['conta-desativada' => $conta->trashed()])>
-                            <td data-rotulo="Conta">
+                            <td data-rotulo="Conta" class="celula-titulo">
                                 <strong>{{ $conta->name }}</strong> @if ($ehVoce) <span class="internal-badge neutral">você</span> @endif
                                 @if ($conta->trashed()) <span class="internal-badge danger">desativada</span> @endif
                                 <div class="meta-tabela">{{ $conta->email }}</div>

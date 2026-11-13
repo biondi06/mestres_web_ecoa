@@ -32,16 +32,23 @@ class CriancaController extends Controller
         Gate::authorize('viewAny', Crianca::class);
 
         $busca = trim((string) $request->query('busca'));
+        // Filtro de apresentação: só reduz a lista que o perfil já pode ver
+        // (visiveisPara continua sendo a única regra de visibilidade).
+        $situacao = in_array($request->query('situacao'), ['com_plano', 'sem_plano'], true)
+            ? $request->query('situacao')
+            : '';
 
         $criancas = Crianca::visiveisPara($request->user())
             ->with(['planos' => fn ($q) => $q->where('status', 'ativo')])
             ->withMax('evolucoes', 'data_registro')
             ->when($busca !== '', fn ($q) => $q->where('nome', 'like', "%{$busca}%"))
+            ->when($situacao === 'com_plano', fn ($q) => $q->whereHas('planos', fn ($p) => $p->where('status', 'ativo')))
+            ->when($situacao === 'sem_plano', fn ($q) => $q->whereDoesntHave('planos', fn ($p) => $p->where('status', 'ativo')))
             ->orderBy('nome')
             ->paginate(15)
             ->withQueryString();
 
-        return view('crianca.index', compact('criancas', 'busca'));
+        return view('crianca.index', compact('criancas', 'busca', 'situacao'));
     }
 
     public function create(): View

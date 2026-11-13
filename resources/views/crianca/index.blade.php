@@ -20,18 +20,34 @@
     </div>
 
     <section class="clinico-card">
-        <form method="GET" class="clinico-filtros" role="search">
+        {{-- A família vê poucas crianças: sem filtros, para a tela ficar mais simples. --}}
+        @unless (auth()->user()->temPerfil(App\Enums\Perfil::ResponsavelLegal))
+        <form method="GET" class="clinico-filtros" role="search" aria-label="Filtrar crianças">
             <div class="clinico-campo">
                 <label for="busca">Buscar pelo nome</label>
-                <input type="search" id="busca" name="busca" value="{{ $busca }}">
+                <input type="search" id="busca" name="busca" value="{{ $busca }}" placeholder="Ex.: Lucas" autocomplete="off">
             </div>
-            <button type="submit" class="clinico-btn secundario">Buscar</button>
+            <div class="clinico-campo">
+                <label for="situacao">Plano</label>
+                <select id="situacao" name="situacao">
+                    <option value="">Todos</option>
+                    <option value="com_plano" @selected($situacao === 'com_plano')>Com plano ativo</option>
+                    <option value="sem_plano" @selected($situacao === 'sem_plano')>Sem plano ativo</option>
+                </select>
+            </div>
+            <div class="clinico-filtros-acoes">
+                <button type="submit" class="clinico-btn secundario"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+                @if ($busca !== '' || $situacao !== '')
+                    <a href="{{ route('criancas.index') }}" class="clinico-btn secundario">Limpar</a>
+                @endif
+            </div>
         </form>
+        @endunless
 
         @if ($criancas->isEmpty())
-            @if ($busca !== '')
-                <x-estado-vazio icone="bi-search" :titulo="'Nenhuma criança com “'.$busca.'”'"
-                    texto="Confira a grafia ou busque só pelo primeiro nome.">
+            @if ($busca !== '' || $situacao !== '')
+                <x-estado-vazio icone="bi-search" :titulo="$busca !== '' ? 'Nenhuma criança com “'.$busca.'”' : 'Nenhuma criança nessa situação'"
+                    texto="Confira a grafia, busque só pelo primeiro nome ou mude o filtro do plano.">
                     <a href="{{ route('criancas.index') }}" class="clinico-btn secundario">Limpar busca</a>
                 </x-estado-vazio>
             @elseif (auth()->user()->can('create', App\Models\Crianca::class))
@@ -49,7 +65,7 @@
                 <tbody>
                     @foreach ($criancas as $crianca)
                         <tr>
-                            <td data-rotulo="Nome"><a href="{{ route('criancas.show', $crianca) }}">{{ $crianca->nome }}</a></td>
+                            <td data-rotulo="Nome" class="celula-titulo"><a href="{{ route('criancas.show', $crianca) }}">{{ $crianca->nome }}</a></td>
                             <td data-rotulo="Idade">{{ $crianca->idade() }} anos</td>
                             <td data-rotulo="Plano ativo">
                                 @if ($plano = $crianca->planos->first())

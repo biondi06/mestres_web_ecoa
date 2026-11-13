@@ -5,14 +5,6 @@
 --}}
 <x-layouts.guest :title="'Nova senha — Ecoa'" :subtitle="'Defina sua nova senha'">
 
-    @if ($errors->any())
-        <div class="auth-alert error">
-            @foreach ($errors->all() as $error)
-                {{ $error }}
-            @endforeach
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('password.update') }}">
         @csrf
 

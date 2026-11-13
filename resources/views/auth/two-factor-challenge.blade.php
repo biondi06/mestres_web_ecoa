@@ -4,14 +4,6 @@
 --}}
 <x-layouts.guest :title="'Verificação em duas etapas — Ecoa'" :subtitle="'Confirme sua identidade'">
 
-    @if ($errors->any())
-        <div class="auth-alert error">
-            @foreach ($errors->all() as $error)
-                {{ $error }}
-            @endforeach
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('two-factor.login.store') }}" id="two-factor-form">
         @csrf
 

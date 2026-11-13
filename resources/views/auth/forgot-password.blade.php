@@ -5,18 +5,6 @@
 --}}
 <x-layouts.guest :title="'Recuperar senha — Ecoa'" :subtitle="'Informe seu e-mail cadastrado'">
 
-    @if ($errors->any())
-        <div class="auth-alert error">
-            @foreach ($errors->all() as $error)
-                {{ $error }}
-            @endforeach
-        </div>
-    @endif
-
-    @if (session('status'))
-        <div class="auth-alert success">{{ session('status') }}</div>
-    @endif
-
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
 

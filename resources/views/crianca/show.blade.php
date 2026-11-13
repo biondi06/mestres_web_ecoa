@@ -83,7 +83,7 @@
                             @can('vincularColega', $crianca)
                                 @if ($fono->pivot->papel === 'colaborador')
                                     <form method="POST" action="{{ route('criancas.desvincular', [$crianca, $fono->id]) }}"
-                                          data-confirmar="Remover {{ $fono->usuario->name }} da equipe deste caso?">
+                                          data-confirmar="{{ $fono->usuario->name }} deixará de ver este caso e de comentar no plano." data-confirmar-titulo="Remover da equipe?" data-confirmar-botao="Remover da equipe">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="clinico-btn perigo pequeno">Remover</button>
                                     </form>

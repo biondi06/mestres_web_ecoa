@@ -18,7 +18,7 @@
                 <a href="{{ route('exercicios.edit', $exercicio) }}" class="clinico-btn secundario">Editar</a>
             @endcan
             @can('delete', $exercicio)
-                <form method="POST" action="{{ route('exercicios.destroy', $exercicio) }}" data-confirmar="Remover este exercício da biblioteca?">
+                <form method="POST" action="{{ route('exercicios.destroy', $exercicio) }}" data-confirmar="O exercício e os vídeos dele serão apagados da biblioteca. Esta ação não pode ser desfeita." data-confirmar-titulo="Remover exercício?" data-confirmar-botao="Remover exercício">
                     @csrf @method('DELETE')
                     <button type="submit" class="clinico-btn perigo">Remover</button>
                 </form>
@@ -41,7 +41,7 @@
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;font-size:13.5px;">
                         <span>{{ $video->titulo }}</span>
                         @can('update', $exercicio)
-                            <form method="POST" action="{{ route('videos.destroy', $video) }}" data-confirmar="Remover este vídeo?">
+                            <form method="POST" action="{{ route('videos.destroy', $video) }}" data-confirmar="O arquivo de vídeo será apagado. Esta ação não pode ser desfeita." data-confirmar-titulo="Remover vídeo?" data-confirmar-botao="Remover vídeo">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="clinico-btn perigo pequeno">Remover</button>
                             </form>

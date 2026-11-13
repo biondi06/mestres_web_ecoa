@@ -10,7 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Segurança da conta — Ecoa</title>
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
-    @vite(['resources/css/app.css'])
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js'])
 </head>
 <body class="internal-body">
 
@@ -28,21 +29,8 @@
                 aplicativo autenticador (ex: Google Authenticator), além da senha.
             </p>
 
-            {{-- O Fortify envia códigos internos (ex.: two-factor-authentication-disabled).
-                 Aqui eles viram mensagens para o usuário; qualquer outro texto
-                 de status é exibido como veio. --}}
-            @php
-                $mensagensStatus = [
-                    'two-factor-authentication-enabled'   => 'Verificação em duas etapas iniciada. Escaneie o QR code com o seu aplicativo autenticador e informe o código de 6 dígitos para concluir.',
-                    'two-factor-authentication-confirmed' => 'Verificação em duas etapas ativada. Guarde os seus códigos de recuperação em um lugar seguro.',
-                    'two-factor-authentication-disabled'  => 'Verificação em duas etapas desativada. Você pode ativá-la novamente quando quiser.',
-                    'recovery-codes-generated'            => 'Novos códigos de recuperação gerados. Os anteriores deixaram de valer.',
-                ];
-                $status = session('status');
-            @endphp
-            @if ($status)
-                <div class="internal-alert">{{ $mensagensStatus[$status] ?? $status }}</div>
-            @endif
+            {{-- Os códigos do Fortify (ex.: two-factor-authentication-disabled) são
+                 traduzidos em App\Support\Notificacoes e aparecem como toast. --}}
 
             {{-- ===================== ESTADO: DESATIVADO ===================== --}}
             @if (! $user->two_factor_secret)
@@ -112,6 +100,8 @@
             @endif
         </div>
     </div>
+
+    <x-notificacoes />
 
 </body>
 </html>

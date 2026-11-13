@@ -13,6 +13,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $titulo }} — Ecoa</title>
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
 
@@ -20,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    @vite(array_merge(['resources/css/app.css', 'resources/js/clinico/comum.js'], $js))
+    @vite(array_merge(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js', 'resources/js/clinico/comum.js'], $js))
 </head>
 <body class="clinico-body">
 
@@ -59,33 +60,23 @@
     </header>
 
     <main class="clinico-main">
-        @if (session('status'))
-            <div class="clinico-aviso sucesso" role="status">{{ session('status') }}</div>
-        @endif
-
-        {{-- Convite que não pôde ser enviado por e-mail: o link aparece uma única vez. --}}
+        {{-- Mensagens de sucesso/erro e erros de validação viram toasts (<x-notificacoes />).
+             O link de convite NÃO é notificação: é conteúdo que a pessoa precisa
+             copiar, então fica fixo na página até ela sair dali. --}}
         @if (session('convite_link'))
             <div class="clinico-aviso atencao" role="status">
                 Não foi possível enviar o convite por e-mail neste ambiente. Copie o link abaixo e envie ao
                 responsável ({{ session('convite_email') }}) por outro canal. Ele não será mostrado de novo.
                 <code id="linkConvite">{{ session('convite_link') }}</code>
-                <button type="button" class="clinico-btn secundario pequeno" data-copiar="#linkConvite" style="margin-top:8px;">Copiar link</button>
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="clinico-aviso erro" role="alert">
-                Confira os campos abaixo:
-                <ul>
-                    @foreach ($errors->all() as $erro)
-                        <li>{{ $erro }}</li>
-                    @endforeach
-                </ul>
+                <button type="button" class="clinico-btn secundario pequeno" data-copiar="#linkConvite" style="margin-top:8px;">
+                    <i class="bi bi-clipboard" aria-hidden="true"></i> Copiar link</button>
             </div>
         @endif
 
         {{ $slot }}
     </main>
+
+    <x-notificacoes />
 
 </body>
 </html>

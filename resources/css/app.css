@@ -1,3 +1,5 @@
+@import "bootstrap-icons/font/bootstrap-icons.min.css";
+
 /* =========================================================
    ECOA — Folha de estilo global
    Compartilhada entre landing page, painel, segurança e demais
@@ -3063,4 +3065,113 @@ footer {
     .clinico-tabela tr:last-child { border-bottom: 0; }
     .clinico-tabela td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 0; text-align: right; }
     .clinico-tabela td[data-rotulo]::before { content: attr(data-rotulo); color: var(--muted); font-size: 12.5px; text-align: left; }
+}
+
+/* =========================================================
+   NOTIFICAÇÕES (componente <x-notificacoes />)
+   Toasts, erro junto ao campo, modal de confirmação e botão
+   com carregamento. Cada tipo tem cor + ícone + título, para
+   a informação não depender só da cor.
+========================================================= */
+
+:root {
+    --sucesso-fundo: #edf6f0; --sucesso-borda: #2f7a4f;
+    --erro-fundo: #fbeeeb;    --erro-borda: #b3452f;
+    --aviso-fundo: #fbf3e7;   --aviso-borda: #b9772c;
+    --info-fundo: #ebf3f3;    --info-borda: #1b5e5a;
+}
+
+/* Canto superior direito, empilhando para baixo. No celular, ocupa a largura. */
+.toast-pilha {
+    position: fixed; top: 16px; right: 16px; z-index: 4000;
+    display: flex; flex-direction: column; gap: 10px;
+    width: min(380px, calc(100vw - 32px)); pointer-events: none;
+}
+
+.toast-ecoa {
+    position: relative; overflow: hidden; pointer-events: auto;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start;
+    padding: 14px 14px 16px; border-radius: 12px; border-left: 4px solid;
+    background: var(--white); box-shadow: var(--shadow-lg); color: var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    opacity: 0; transform: translateX(24px); transition: opacity .2s ease, transform .2s ease;
+}
+.toast-ecoa.visivel { opacity: 1; transform: none; }
+.toast-ecoa.saindo { opacity: 0; transform: translateX(24px); }
+
+.toast-icone { font-size: 20px; line-height: 1; margin-top: 1px; }
+.toast-corpo strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.toast-corpo p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #33423c; overflow-wrap: anywhere; }
+.toast-fechar {
+    background: transparent; border: 0; padding: 4px; margin: -4px -4px 0 0; cursor: pointer;
+    color: var(--muted); border-radius: 6px; line-height: 1;
+}
+.toast-fechar:hover, .toast-fechar:focus-visible { color: var(--ink); background: var(--paper-dim); }
+
+/* Barra que mostra o tempo restante; para quando o mouse está em cima. */
+.toast-progresso {
+    position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+    background: currentColor; opacity: .35; transform-origin: left;
+    animation: toast-tempo linear forwards;
+}
+.toast-ecoa.pausado .toast-progresso { animation-play-state: paused; }
+@keyframes toast-tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+.toast-sucesso { background: var(--sucesso-fundo); border-color: var(--sucesso-borda); }
+.toast-sucesso .toast-icone, .toast-sucesso .toast-progresso { color: var(--sucesso-borda); }
+.toast-erro { background: var(--erro-fundo); border-color: var(--erro-borda); }
+.toast-erro .toast-icone, .toast-erro .toast-progresso { color: var(--erro-borda); }
+.toast-aviso { background: var(--aviso-fundo); border-color: var(--aviso-borda); }
+.toast-aviso .toast-icone, .toast-aviso .toast-progresso { color: var(--aviso-borda); }
+.toast-info { background: var(--info-fundo); border-color: var(--info-borda); }
+.toast-info .toast-icone, .toast-info .toast-progresso { color: var(--info-borda); }
+
+/* Erro junto ao campo (servidor via @error, ou JS em respostas 422) */
+.campo-erro {
+    display: flex; gap: 6px; align-items: flex-start;
+    color: var(--danger); font-size: 12.5px; margin-top: 6px; line-height: 1.4;
+}
+[aria-invalid="true"] { border-color: var(--danger) !important; }
+[aria-invalid="true"]:focus { outline-color: rgba(179, 69, 47, .35) !important; }
+
+/* Modal de confirmação (<dialog> nativo) */
+.modal-confirmacao {
+    border: 0; border-radius: 16px; padding: 26px 26px 22px; width: min(440px, calc(100vw - 32px));
+    box-shadow: var(--shadow-lg); color: var(--ink); font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+.modal-confirmacao::backdrop { background: rgba(8, 37, 34, .55); }
+.modal-confirmacao[open] { animation: modal-entrada .18s ease-out; }
+@keyframes modal-entrada { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.modal-confirmacao-icone {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 21px; margin-bottom: 12px; background: rgba(179, 69, 47, .1); color: var(--danger);
+}
+.modal-confirmacao[data-tipo="aviso"] .modal-confirmacao-icone { background: rgba(198, 135, 58, .14); color: #8a5a24; }
+.modal-confirmacao h2 { font-family: 'Newsreader', Georgia, serif; font-size: 21px; margin: 0 0 8px; }
+.modal-confirmacao p { font-size: 14px; color: #3a443e; margin: 0 0 22px; line-height: 1.55; }
+.modal-confirmacao-acoes { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+.clinico-btn.perigo-cheio { background: var(--danger); color: var(--white); border-color: var(--danger); }
+.clinico-btn.perigo-cheio:hover { background: #9a3a26; }
+
+/* Botão em carregamento */
+.esta-carregando { cursor: progress !important; opacity: .85; }
+.spinner-ecoa {
+    display: inline-block; width: 14px; height: 14px; vertical-align: -2px;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: spinner-ecoa .7s linear infinite;
+}
+@keyframes spinner-ecoa { to { transform: rotate(360deg); } }
+
+/* Quem pede menos movimento no sistema operacional não recebe animações. */
+@media (prefers-reduced-motion: reduce) {
+    .toast-ecoa, .toast-ecoa.saindo { transition: none; transform: none; }
+    .toast-progresso { animation: none; display: none; }
+    .modal-confirmacao[open] { animation: none; }
+    .spinner-ecoa { animation-duration: 1.6s; }
+}
+
+@media (max-width: 560px) {
+    .toast-pilha { top: 12px; right: 12px; left: 12px; width: auto; }
+    .modal-confirmacao-acoes .clinico-btn { flex: 1; }
 }

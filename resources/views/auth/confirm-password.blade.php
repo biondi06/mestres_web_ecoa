@@ -4,14 +4,6 @@
 --}}
 <x-layouts.guest :title="'Confirmar senha — Ecoa'" :subtitle="'Confirme sua senha para continuar'">
 
-    @if ($errors->any())
-        <div class="auth-alert error">
-            @foreach ($errors->all() as $error)
-                {{ $error }}
-            @endforeach
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('password.confirm.store') }}">
         @csrf
         <div class="auth-form-group">

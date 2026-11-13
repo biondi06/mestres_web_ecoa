@@ -9,6 +9,8 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                // Componente único de notificações (todos os layouts)
+                'resources/js/notificacoes/notificacoes.js',
                 // JS por módulo, espelhando controllers e views
                 'resources/js/clinico/comum.js',
                 'resources/js/registro-evolucao/formulario.js',

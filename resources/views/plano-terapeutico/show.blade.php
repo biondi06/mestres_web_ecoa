@@ -58,7 +58,7 @@
                                 </div>
                                 @can('atribuirExercicio', $plano)
                                     <form method="POST" action="{{ route('planos.exercicios.destroy', [$plano, $atribuicao]) }}"
-                                          data-confirmar="Remover este exercício do plano?">
+                                          data-confirmar="O exercício sai do plano desta criança. Os registros já feitos no diário continuam guardados." data-confirmar-titulo="Remover exercício do plano?" data-confirmar-botao="Remover do plano">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="clinico-btn perigo pequeno">Remover</button>
                                     </form>

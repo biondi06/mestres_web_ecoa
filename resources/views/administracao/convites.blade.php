@@ -17,7 +17,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/app.css'])
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js'])
 </head>
 <body class="internal-body">
 
@@ -48,18 +49,6 @@
                 Você informa o e-mail e o perfil, o Ecoa envia o convite à pessoa, e ela cria a própria senha.
                 Você nunca vê nem define a senha de ninguém.
             </p>
-
-            @if (session('status'))
-                <div class="internal-alert {{ session('status_type', 'success') }}">{{ session('status') }}</div>
-            @endif
-
-            @if ($errors->any())
-                <div class="internal-alert danger">
-                    @foreach ($errors->all() as $erro)
-                        {{ $erro }}
-                    @endforeach
-                </div>
-            @endif
 
             {{-- LINK DO CONVITE RECÉM-CRIADO (aparece uma única vez) --}}
             @if (session('convite_link'))
@@ -169,6 +158,8 @@
             });
         }
     </script>
+
+    <x-notificacoes />
 
 </body>
 </html>

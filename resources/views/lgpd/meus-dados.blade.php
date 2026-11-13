@@ -20,7 +20,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/app.css'])
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js'])
 </head>
 <body class="internal-body">
 
@@ -47,9 +48,6 @@
             <p>Consulte, exporte e controle os dados pessoais que o Ecoa mantém sobre você. Todas as ações abaixo ficam registradas na trilha de auditoria.</p>
         </div>
 
-        @if (session('status'))
-            <div class="internal-alert success">{{ session('status') }}</div>
-        @endif
 
         {{-- ===================== CONSENTIMENTO + DADOS CADASTRAIS ===================== --}}
         <div class="lgpd-grid">
@@ -265,6 +263,8 @@
             document.getElementById('excluirDialog').showModal();
         @endif
     </script>
+
+    <x-notificacoes />
 
 </body>
 </html>

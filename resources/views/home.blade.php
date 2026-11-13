@@ -25,7 +25,8 @@
 
     {{-- CSS global do Ecoa (antes vivia inline em cada página; agora
          compilado via Vite e compartilhado entre todas as telas). --}}
-    @vite(['resources/css/app.css'])
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js'])
 </head>
 <body>
 
@@ -586,6 +587,8 @@
             }
         });
     </script>
+
+    <x-notificacoes />
 
 </body>
 </html>

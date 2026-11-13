@@ -23,6 +23,54 @@ class IndicadoresClinicos
     /** Uma criança está "acompanhada" se teve registro no diário nesse prazo. */
     public const DIAS_ACOMPANHAMENTO = 14;
 
+    /**
+     * Há quantos dias o caso está sem notícia no diário de evolução.
+     *
+     * A referência é o último registro OU a criação do plano ativo, o que for
+     * mais recente. Assim um plano criado ontem não aparece como "sem
+     * acompanhamento" só porque ainda não teve tempo de ter registro, e um
+     * plano novo de uma criança antiga não herda o atraso do plano anterior.
+     */
+    public static function diasSemRegistro(?Carbon $ultimoRegistro, Carbon $inicioDoPlanoAtivo): int
+    {
+        $referencia = $ultimoRegistro !== null && $ultimoRegistro->gt($inicioDoPlanoAtivo)
+            ? $ultimoRegistro
+            : $inicioDoPlanoAtivo;
+
+        // Dias de calendário (a hora do registro não importa) e nunca negativo.
+        return max(0, (int) $referencia->copy()->startOfDay()->diffInDays(today(), false));
+    }
+
+    /** "Mais de 14 dias": no 14º dia ainda está em dia; no 15º, alerta. */
+    public static function semAcompanhamento(int $diasSemRegistro): bool
+    {
+        return $diasSemRegistro > self::DIAS_ACOMPANHAMENTO;
+    }
+
+    /**
+     * Crianças com plano ativo e sem registro há mais de 14 dias, da que está
+     * há mais tempo para a mais recente. Cada criança ganha o atributo
+     * "dias_sem_registro". Espera as crianças com os planos ATIVOS carregados
+     * e o withMax('evolucoes', 'data_registro').
+     *
+     * @param  Collection<int, Crianca>  $criancas
+     * @return Collection<int, Crianca>
+     */
+    public static function criancasSemAcompanhamento(Collection $criancas): Collection
+    {
+        return $criancas
+            ->filter(fn (Crianca $c) => $c->planos->isNotEmpty())
+            ->each(function (Crianca $c) {
+                $c->dias_sem_registro = self::diasSemRegistro(
+                    $c->evolucoes_max_data_registro ? Carbon::parse($c->evolucoes_max_data_registro) : null,
+                    $c->planos->sortByDesc('data_criacao')->first()->data_criacao,
+                );
+            })
+            ->filter(fn (Crianca $c) => self::semAcompanhamento($c->dias_sem_registro))
+            ->sortByDesc('dias_sem_registro')
+            ->values();
+    }
+
     /** @return array<string, int|float|null> */
     public static function totais(int $dias = 30): array
     {

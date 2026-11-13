@@ -3444,6 +3444,15 @@ a.clinico-numero { text-decoration: none; color: inherit; border: 1px solid tran
 a.clinico-numero:hover, a.clinico-numero:focus-visible { border-color: rgba(27, 94, 90, .3); }
 .clinico-numero span i { margin-right: 3px; }
 .atencao-card { border-left: 4px solid var(--amber); }
+/* Alerta de 14 dias sem registro no topo do painel do fonoaudiólogo.
+   Texto escuro sobre âmbar claro: contraste acima de 4,5:1 (WCAG AA). */
+.alerta-sem-registro {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0;
+    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--amber-light);
+    background: #fdf3e6; color: #5c3a10; font-size: 14px;
+}
+.alerta-sem-registro i { font-size: 16px; }
+.alerta-sem-registro a { color: inherit; font-weight: 600; }
 .criancas-atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .crianca-atalho {
     display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;

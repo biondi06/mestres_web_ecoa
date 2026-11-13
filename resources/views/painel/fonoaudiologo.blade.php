@@ -12,6 +12,14 @@
             <p>{{ ucfirst(now()->timezone(config('ecoa.fuso_exibicao'))->locale('pt_BR')->translatedFormat('l, d \d\e F')) }}
                @if ($comentariosNovos) · <strong>{{ $comentariosNovos }} {{ $comentariosNovos === 1 ? 'comentário novo' : 'comentários novos' }}</strong> desde o seu último acesso @endif
             </p>
+            @if ($semRegistro->isNotEmpty())
+                {{-- Alerta de acompanhamento: aparece logo no topo, antes dos números. --}}
+                <p class="alerta-sem-registro" role="status">
+                    <i class="bi bi-alarm" aria-hidden="true"></i>
+                    <strong>{{ $semRegistro->count() }} {{ $semRegistro->count() === 1 ? 'criança está' : 'crianças estão' }} há mais de {{ $diasSemRegistro }} dias sem registro no diário.</strong>
+                    <a href="#precisam-de-atencao">Ver quais</a>
+                </p>
+            @endif
         </div>
         <div class="clinico-acoes">
             <a href="{{ route('exercicios.index') }}" class="clinico-btn secundario"><i class="bi bi-collection-play" aria-hidden="true"></i> Biblioteca</a>
@@ -36,13 +44,18 @@
         </div>
 
         @if ($semRegistro->isNotEmpty() || $semPlano->isNotEmpty())
-            <section class="clinico-card atencao-card">
+            <section class="clinico-card atencao-card" id="precisam-de-atencao">
                 <h2><span><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Precisam de atenção</span></h2>
                 <ul class="clinico-lista">
                     @foreach ($semRegistro as $crianca)
                         <li>
                             <div><a href="{{ route('criancas.show', $crianca) }}">{{ $crianca->nome }}</a>
-                                <div class="meta">{{ $crianca->evolucoes_max_data_registro ? 'Sem registro no diário há mais de '.$diasSemRegistro.' dias' : 'Plano ativo sem nenhum registro no diário' }}</div></div>
+                                <div class="meta">
+                                    <span class="internal-badge warning">{{ $crianca->dias_sem_registro }} dias</span>
+                                    {{ $crianca->evolucoes_max_data_registro
+                                        ? 'sem registro no diário (último em '.\Illuminate\Support\Carbon::parse($crianca->evolucoes_max_data_registro)->format('d/m/Y').')'
+                                        : 'de plano ativo sem nenhum registro no diário' }}
+                                </div></div>
                             <a href="{{ route('criancas.show', $crianca) }}#aba-evolucao" class="clinico-btn secundario pequeno"><i class="bi bi-journal-plus" aria-hidden="true"></i> Registrar</a>
                         </li>
                     @endforeach

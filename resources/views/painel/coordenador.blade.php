@@ -72,7 +72,8 @@
                             <li>
                                 <div><a href="{{ route('criancas.show', $linha['crianca']) }}">{{ $linha['crianca']->nome }}</a>
                                     <div class="meta">{{ $linha['fonoaudiologo'] ?? 'sem fonoaudiólogo' }} ·
-                                        {{ $linha['ultimoRegistro'] ? 'último registro em '.$linha['ultimoRegistro']->format('d/m/Y') : 'nenhum registro' }}</div></div>
+                                        {{ $linha['crianca']->dias_sem_registro }} dias sem registro ·
+                                        {{ $linha['ultimoRegistro'] ? 'último em '.$linha['ultimoRegistro']->format('d/m/Y') : 'nenhum registro desde o início do plano' }}</div></div>
                             </li>
                         @endforeach
                     </ul>

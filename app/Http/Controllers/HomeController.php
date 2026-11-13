@@ -20,9 +20,6 @@ use Illuminate\View\View;
  */
 class HomeController extends Controller
 {
-    /** Dias sem nenhum registro no diário até a criança aparecer como "sem acompanhamento recente". */
-    private const DIAS_SEM_REGISTRO = 14;
-
     public function __invoke(Request $request): View
     {
         $usuario = $request->user();
@@ -54,7 +51,8 @@ class HomeController extends Controller
     private function painelCoordenador(User $usuario): View
     {
         $porCrianca = IndicadoresClinicos::evolucaoPorCrianca(30);
-        $limite = now()->subDays(IndicadoresClinicos::DIAS_ACOMPANHAMENTO);
+        // Mesma regra do painel do fonoaudiólogo (IndicadoresClinicos::criancasSemAcompanhamento).
+        $atrasadas = IndicadoresClinicos::criancasSemAcompanhamento($porCrianca->pluck('crianca'));
 
         return view('painel.coordenador', [
             'usuario' => $usuario,
@@ -62,7 +60,7 @@ class HomeController extends Controller
             'semanas' => IndicadoresClinicos::atividadeSemanal(null, 8),
             'carga' => IndicadoresClinicos::cargaPorFonoaudiologo(30),
             // Crianças com plano ativo e sem registro recente: onde a coordenação deve olhar.
-            'semAcompanhamento' => $porCrianca->filter(fn ($l) => $l['plano'] && ($l['ultimoRegistro'] === null || $l['ultimoRegistro']->lt($limite))),
+            'semAcompanhamento' => $atrasadas->map(fn ($c) => $porCrianca->first(fn ($l) => $l['crianca']->is($c))),
             'ultimasEvolucoes' => RegistroEvolucao::with(['crianca', 'relator'])->latest('data_registro')->latest('id')->limit(6)->get(),
             'diasAcompanhamento' => IndicadoresClinicos::DIAS_ACOMPANHAMENTO,
         ]);
@@ -118,8 +116,6 @@ class HomeController extends Controller
             ->orderBy('nome')
             ->get();
 
-        $limite = now()->subDays(self::DIAS_SEM_REGISTRO);
-
         // "Novo" = depois do acesso ANTERIOR ao atual. O último login_sucesso
         // é o de agora; o penúltimo marca a visita anterior. Vem da própria
         // trilha de auditoria, sem precisar de tabela de "lido/não lido".
@@ -146,11 +142,11 @@ class HomeController extends Controller
                 'sessoes30' => RegistroEvolucao::whereIn('crianca_id', $idsCriancas)->where('origem', RegistroEvolucao::ORIGEM_SESSAO)->where('data_registro', '>=', now()->subDays(30))->count(),
                 'praticasCasa30' => RegistroEvolucao::whereIn('crianca_id', $idsCriancas)->where('origem', RegistroEvolucao::ORIGEM_CASA)->where('data_registro', '>=', now()->subDays(30))->count(),
             ],
-            // Precisam de atenção: plano ativo sem registro recente, ou sem plano ativo.
-            'semRegistro' => $criancas->filter(fn ($c) => $c->planos->isNotEmpty()
-                && ($c->evolucoes_max_data_registro === null || $limite->gt($c->evolucoes_max_data_registro))),
+            // Precisam de atenção: plano ativo há mais de 14 dias sem registro
+            // no diário (da mais atrasada para a mais recente), ou sem plano ativo.
+            'semRegistro' => IndicadoresClinicos::criancasSemAcompanhamento($criancas),
             'semPlano' => $criancas->filter(fn ($c) => $c->planos->isEmpty()),
-            'diasSemRegistro' => self::DIAS_SEM_REGISTRO,
+            'diasSemRegistro' => IndicadoresClinicos::DIAS_ACOMPANHAMENTO,
             // Últimos registros no diário dos casos que ele acompanha (dele e dos colegas/famílias).
             'ultimasEvolucoes' => RegistroEvolucao::whereIn('crianca_id', $idsCriancas)
                 ->with(['crianca', 'relator'])

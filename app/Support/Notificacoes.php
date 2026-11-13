@@ -22,7 +22,7 @@ class Notificacoes
 
     /** Códigos que o Laravel Fortify grava em session('status'), traduzidos. */
     private const CODIGOS_FORTIFY = [
-        'two-factor-authentication-enabled' => ['info', 'Verificação em duas etapas iniciada. Escaneie o QR code e informe o código de 6 dígitos para concluir.'],
+        'two-factor-authentication-enabled' => ['info', 'Configuração iniciada. Siga os 3 passos abaixo para adicionar a conta no aplicativo autenticador e confirmar com o código de 6 dígitos.'],
         'two-factor-authentication-confirmed' => ['sucesso', 'Verificação em duas etapas ativada. Guarde os seus códigos de recuperação em um lugar seguro.'],
         'two-factor-authentication-disabled' => ['aviso', 'Verificação em duas etapas desativada.'],
         'recovery-codes-generated' => ['sucesso', 'Novos códigos de recuperação gerados. Os anteriores deixaram de valer.'],

@@ -133,7 +133,7 @@ Este checklist tem como objetivo organizar os requisitos de segurança desenvolv
 
 ---
 
-> As seções C1 a C3 são **complementares** aos requisitos do enunciado: documentam os módulos do sistema que vão além dos requisitos 1 a 5 e dão sustentação aos itens 6.6 a 6.12 (ativos, ameaças, contramedidas, testes e referências).
+> As seções C1 a C4 são **complementares** aos requisitos do enunciado: documentam os módulos do sistema que vão além dos requisitos 1 a 5 e dão sustentação aos itens 6.6 a 6.12 (ativos, ameaças, contramedidas, testes e referências).
 
 ## C1. Módulo Clínico e Perfis de Acesso
 
@@ -188,6 +188,25 @@ Documentação: `docs/arquivos-privados-e-devsecops.md`
 
 ---
 
+## C4. Acompanhamento do Caso e Adesão à Prática em Casa
+
+Documentação: `docs/acompanhamento-e-adesao.md`
+
+| Item | Implementação | Status |
+|---|---|---|
+| C4.1 — Alerta de criança há mais de 14 dias sem registro | `IndicadoresClinicos::criancasSemAcompanhamento` (painel do fonoaudiólogo e da coordenação) | Concluído |
+| C4.2 — Alerta conta do início do plano quando ele é mais novo | `IndicadoresClinicos::diasSemRegistro` | Concluído |
+| C4.3 — Metas com acompanhamento (atingida / em andamento) | Tabela `metas_plano`, `PlanoTerapeutico::sincronizarMetas` | Concluído |
+| C4.4 — Só o responsável pelo caso marca metas; anti-IDOR | `PlanoTerapeuticoPolicy::acompanharMetas` + conferência meta × plano | Concluído |
+| C4.5 — Metas criptografadas e auditadas | Cast `encrypted`, evento `meta_atualizada` | Concluído |
+| C4.6 — Lembrete semanal por e-mail à família sem prática | Comando `ecoa:lembrar-pratica`, agendado para segunda 9h | Concluído (falta ligar o agendador e o e-mail na hospedagem) |
+| C4.7 — E-mail sem dado clínico (só o primeiro nome) | `LembretePraticaNotification` | Concluído |
+| C4.8 — Família pode desligar o lembrete | `responsavel_legals.lembrete_semanal` em "Meu perfil" | Concluído |
+| C4.9 — Sem envio duplicado na mesma semana | Tabela `lembretes_enviados` (chave única) | Concluído |
+| C4.10 — Exportação do responsável inclui os dados da criança | `LgpdController::exportar` | Concluído |
+
+---
+
 ## 6. Evidências
 
 Os testes realizados durante o desenvolvimento foram registrados em imagens e estão organizados na pasta:
@@ -217,7 +236,7 @@ Entre as principais evidências estão:
 - `recuperacao_logs.png` — registros em log da solicitação, do sucesso e da falha;
 - `criptografia_https_cadeado.png`, `criptografia_bloqueio_http.png`, `criptografia_dado_cifrado.png` — requisito 3.
 
-Para os blocos C1 a C3, a evidência principal são os **testes automatizados** citados em cada documento (`php artisan test`), executados a cada alteração.
+Para os blocos C1 a C4, a evidência principal são os **testes automatizados** citados em cada documento (`php artisan test`), executados a cada alteração.
 
 ---
 
@@ -234,6 +253,7 @@ Para os blocos C1 a C3, a evidência principal são os **testes automatizados** 
 | Módulo clínico e perfis de acesso | `docs/modulo-clinico-e-perfis.md` |
 | Relatórios e analítico | `docs/relatorios-e-analitico.md` |
 | Arquivos privados e DevSecOps | `docs/arquivos-privados-e-devsecops.md` |
+| Acompanhamento do caso e adesão à prática em casa | `docs/acompanhamento-e-adesao.md` |
 
 Cada documento descreve o funcionamento, as decisões técnicas e sua sustentação (LGPD, OWASP, NIST, ISO/IEC), as ameaças e contramedidas e os testes que comprovam as regras.
 
@@ -251,5 +271,6 @@ Cada documento descreve o funcionamento, as decisões técnicas e sua sustentaç
 | Módulo clínico e perfis | Concluído |
 | Relatórios e analítico | Concluído |
 | Arquivos privados e DevSecOps | Concluído |
+| Acompanhamento e adesão (alerta, metas, lembrete) | Concluído (lembrete depende de configuração na hospedagem) |
 
 O código-fonte, a documentação e as evidências estão organizados no repositório do projeto.

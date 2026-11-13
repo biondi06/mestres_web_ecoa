@@ -39,9 +39,9 @@ Cada perfil tem o **seu próprio painel** e o menu lateral é montado no servido
 
 | Perfil | Painel inicial | Telas próprias |
 |---|---|---|
-| **Fonoaudiólogo** | Crianças atendidas, planos ativos, últimos registros e crianças sem registro recente | Cadastro de crianças (convite por e-mail ao responsável), ficha com abas (visão geral, plano, exercícios, evolução), plano terapêutico colaborativo, diário de sessão, biblioteca de exercícios com vídeos |
+| **Fonoaudiólogo** | Crianças atendidas, planos ativos, últimos registros e **alerta das crianças há mais de 14 dias sem registro** | Cadastro de crianças (convite por e-mail ao responsável), ficha com abas (visão geral, plano, exercícios, evolução), plano terapêutico colaborativo, diário de sessão, biblioteca de exercícios com vídeos |
 | **Coordenador Clínico** | Indicadores da clínica, gráfico das últimas 8 semanas, cobertura de acompanhamento e equipe | **Relatórios** filtráveis por período e profissional, com versão para impressão (somente leitura e somente contagens) |
-| **Responsável legal** | Pensado para celular: exercícios de cada criança com vídeo e registro rápido da prática feita em casa | Ficha da criança com a evolução e o gráfico de atividade |
+| **Responsável legal** | Pensado para celular: exercícios de cada criança com vídeo, registro rápido da prática feita em casa e progresso das metas | Ficha da criança com a evolução e o gráfico de atividade; lembrete semanal por e-mail (pode desligar em "Meu perfil") |
 | **Administrador de TI** | Situação das contas, 2FA pendente e convites — **nenhum dado clínico** | **Contas de usuário** (trocar perfil, desativar, reativar, reiniciar 2FA), acessos profissionais por convite e auditoria |
 
 Todos têm **Meu perfil** (nome, foto; CRFa e especialidade para o fonoaudiólogo), **Segurança** (2FA e troca de senha) e **Meus dados (LGPD)**.
@@ -56,6 +56,11 @@ Todos têm **Meu perfil** (nome, foto; CRFa e especialidade para o fonoaudiólog
 - Biblioteca de exercícios por fonema e dificuldade, com **vídeos demonstrativos** privados
 - Diário de evolução com **origem registrada pelo servidor**: sessão (profissional) ou prática em casa (família), com acerto por exercício
 - Painéis e relatórios por perfil, com gráficos feitos apenas em HTML/CSS
+- **Metas com acompanhamento:** cada meta do plano (uma por linha) é marcada como atingida ou em andamento pelo fonoaudiólogo responsável e aparece na ficha e no painel da família
+
+### Adesão à prática em casa
+- **Alerta de 14 dias:** o painel do fonoaudiólogo (e o da coordenação) avisa quais crianças com plano ativo estão há mais de 14 dias sem registro no diário
+- **Lembrete semanal por e-mail:** toda segunda às 9h, a família que passou a semana anterior sem registrar prática em casa recebe um lembrete, só com o primeiro nome da criança e sem dado clínico (`php artisan ecoa:lembrar-pratica`)
 
 ### Interface
 - Layout único com menu lateral por permissão, breadcrumbs e menu da conta
@@ -70,7 +75,7 @@ Todos têm **Meu perfil** (nome, foto; CRFa e especialidade para o fonoaudiólog
 - **Criptografia em repouso:** campos clínicos sensíveis protegidos com **AES-256-CBC**
 - **Arquivos privados:** vídeos e fotos nunca ficam em pasta pública; só são entregues depois da autorização (no bucket, por link assinado que expira em 5 minutos)
 - **HTTPS obrigatório:** redirecionamento automático e reconhecimento correto de proxy reverso em produção
-- **Conformidade com a LGPD:** consentimento explícito e versionado, consulta, exportação (.txt) e exclusão/anonimização dos dados pelo próprio titular (`/meus-dados`); sem consentimento ativo nenhuma área clínica é aberta
+- **Conformidade com a LGPD:** consentimento explícito e versionado, consulta, exportação (.txt, que para o responsável inclui os dados da criança representada) e exclusão/anonimização dos dados pelo próprio titular (`/meus-dados`); sem consentimento ativo nenhuma área clínica é aberta
 - **Auditoria:** trilha com **encadeamento de hash SHA-256** (detecção de adulteração) cobrindo também as ações administrativas sobre contas (`/auditoria`)
 - **DevSecOps:** varredura de segredos (TruffleHog), vulnerabilidades em dependências (Trivy), análise estática (Semgrep) e, no pipeline avançado, DAST (OWASP ZAP), Bearer e SBOM
 
@@ -133,6 +138,7 @@ Acesse em `http://127.0.0.1:8000`.
 - Rode `php artisan migrate --force` a cada deploy.
 - O disco do servidor é apagado a cada deploy: ligue um **bucket** ao ambiente (ele preenche as variáveis `AWS_*`) e defina `ECOA_DISCO_ARQUIVOS=s3`, senão vídeos e fotos se perdem.
 - Ajuste o limite de upload do ambiente para comportar os vídeos (até 50 MB).
+- **Lembrete semanal:** ligue o *Scheduler* do ambiente (roda `php artisan schedule:run` a cada minuto) e configure um provedor de e-mail real (`MAIL_MAILER` diferente de `log`). `ECOA_LEMBRETE_SEMANAL=false` desliga os lembretes. Para conferir sem enviar: `php artisan ecoa:lembrar-pratica --simular`.
 - Nunca troque a `APP_KEY` (invalida 2FA e campos criptografados) nem o fuso da aplicação, que fica em UTC (quebra a cadeia de hash da auditoria).
 
 ---
@@ -147,6 +153,10 @@ Toda a documentação detalhada de cada módulo de segurança está em [`docs/`]
 - [Requisito 4 — Conformidade com a LGPD](./docs/requisito-4-conformidade-com-a-lgpd.md)
 - [Requisito 5 — Auditoria e Logs](./docs/requisito-5-auditoria-e-logs.md)
 - [Controle de acesso e provisionamento de perfis](<./docs/Controle de acesso e provisionamento de perfis.md>)
+- [Módulo clínico e perfis de acesso](./docs/modulo-clinico-e-perfis.md)
+- [Relatórios da coordenação e analítico](./docs/relatorios-e-analitico.md)
+- [Arquivos privados e achados do Bearer (DevSecOps)](./docs/arquivos-privados-e-devsecops.md)
+- [Acompanhamento do caso e adesão à prática em casa](./docs/acompanhamento-e-adesao.md)
 - [Checklist do projeto](./docs/CHECKLIST.md)
 
 ---

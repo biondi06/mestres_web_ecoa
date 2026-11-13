@@ -72,8 +72,8 @@
                 <tbody>
                     @forelse ($falhasPorIp as $item)
                         <tr>
-                            <td>{{ $item->ip }}</td>
-                            <td>
+                            <td data-rotulo="IP">{{ $item->ip }}</td>
+                            <td data-rotulo="Ocorrências">
                                 {{ $item->total }}
                                 @if ($item->total >= 5)
                                     <span class="internal-badge danger" style="margin-left:8px;">possível força bruta</span>
@@ -110,17 +110,17 @@
                 @endif
             </form>
 
-            <div style="overflow-x:auto;">
+            <div class="tabela-responsiva">
                 <table class="internal-table" style="margin-bottom:0;">
                     <thead><tr><th>Evento</th><th>E-mail</th><th>IP</th><th>Data</th><th>Hash</th></tr></thead>
                     <tbody>
                         @forelse ($logs as $log)
                             <tr>
-                                <td><span class="internal-badge {{ \App\Support\EventoAuditoria::classe($log->evento) }}">{{ \App\Support\EventoAuditoria::rotulo($log->evento) }}</span></td>
-                                <td>{{ $log->email ?? '—' }}</td>
-                                <td>{{ $log->ip }}</td>
-                                <td>{{ \App\Support\FusoHorario::formatar($log->created_at, 'd/m/Y H:i:s') }}</td>
-                                <td style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted);">{{ substr($log->hash_atual, 0, 12) }}...</td>
+                                <td data-rotulo="Evento"><span class="internal-badge {{ \App\Support\EventoAuditoria::classe($log->evento) }}">{{ \App\Support\EventoAuditoria::rotulo($log->evento) }}</span></td>
+                                <td data-rotulo="E-mail">{{ $log->email ?? '—' }}</td>
+                                <td data-rotulo="IP">{{ $log->ip }}</td>
+                                <td data-rotulo="Data">{{ \App\Support\FusoHorario::formatar($log->created_at, 'd/m/Y H:i:s') }}</td>
+                                <td data-rotulo="Hash" style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted);">{{ substr($log->hash_atual, 0, 12) }}...</td>
                             </tr>
                         @empty
                             <tr><td colspan="5" style="color:var(--muted);">Nenhum evento encontrado para esse filtro.</td></tr>

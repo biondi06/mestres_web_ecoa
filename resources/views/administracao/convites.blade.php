@@ -57,7 +57,7 @@
 
             {{-- CONVITES EMITIDOS --}}
             <h6>Convites emitidos</h6>
-            <div style="overflow-x:auto;">
+            <div class="tabela-responsiva">
                 <table class="internal-table" style="margin-bottom:0;">
                     <thead>
                         <tr><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Criado por</th><th>Validade</th><th></th></tr>
@@ -69,11 +69,11 @@
                                 $classeSelo = ['pendente' => 'warning', 'usado' => 'success', 'revogado' => 'danger', 'expirado' => 'neutral'][$situacao];
                             @endphp
                             <tr>
-                                <td>{{ $convite->email }}</td>
-                                <td>{{ $convite->perfil->rotulo() }}</td>
-                                <td><span class="internal-badge {{ $classeSelo }}">{{ ucfirst($situacao) }}</span></td>
-                                <td>{{ $convite->criador?->name ?? '—' }}</td>
-                                <td>
+                                <td data-rotulo="E-mail">{{ $convite->email }}</td>
+                                <td data-rotulo="Perfil">{{ $convite->perfil->rotulo() }}</td>
+                                <td data-rotulo="Situação"><span class="internal-badge {{ $classeSelo }}">{{ ucfirst($situacao) }}</span></td>
+                                <td data-rotulo="Criado por">{{ $convite->criador?->name ?? '—' }}</td>
+                                <td data-rotulo="Validade">
                                     @if ($situacao === 'usado')
                                         usado em {{ \App\Support\FusoHorario::formatar($convite->usado_em) }}
                                     @else

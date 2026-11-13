@@ -6,7 +6,7 @@
 @php
     // pendente = nenhum consentimento registrado; revogado = só há registros encerrados
     $estado = $consentimentoAtivo ? 'ativo' : ($consentimentos->isNotEmpty() ? 'revogado' : 'pendente');
-    $perfilTexto = ucwords(str_replace('_', ' ', $user->perfil ?? 'Não definido'));
+    $perfilTexto = $user->perfilEnum()?->rotulo() ?? 'Não definido';
 @endphp
 <x-layouts.app titulo="Meus dados" :trilha="[['Meus dados e privacidade']]">
 
@@ -114,7 +114,7 @@
             <div class="lgpd-right">
                 <div>
                     <h3>Exportar meus dados</h3>
-                    <p>Baixe uma cópia dos seus dados em um arquivo de texto (.txt): dados da conta e histórico de consentimentos. Senhas e segredos de autenticação nunca são incluídos.</p>
+                    <p>Baixe uma cópia dos seus dados em um arquivo de texto (.txt): dados da conta e histórico de consentimentos{{ $user->perfil === 'responsavel_legal' ? ' e, para cada criança sob a sua responsabilidade, o plano, as metas, os exercícios e o diário' : '' }}. Senhas e segredos de autenticação nunca são incluídos.</p>
                 </div>
                 <a href="{{ route('lgpd.exportar') }}" class="lgpd-btn secondary">Exportar (.txt)</a>
             </div>
@@ -138,7 +138,7 @@
             <h2>Histórico de consentimentos</h2>
             <p class="lgpd-lead">Cada concessão e revogação fica registrada com data e versão do termo.</p>
 
-            <div style="overflow-x:auto;">
+            <div class="tabela-responsiva">
                 <table class="internal-table" style="margin-bottom:0;">
                     <thead>
                         <tr><th>Finalidade</th><th>Versão</th><th>Concedido em</th><th>Revogado em</th><th>Situação</th></tr>
@@ -146,11 +146,11 @@
                     <tbody>
                         @forelse ($consentimentos as $c)
                             <tr>
-                                <td>{{ $c->finalidade }}</td>
-                                <td>{{ $c->versao_termo }}</td>
-                                <td>{{ \App\Support\FusoHorario::formatar($c->aceito_em) }}</td>
-                                <td>{{ \App\Support\FusoHorario::formatar($c->revogado_em) }}</td>
-                                <td>
+                                <td data-rotulo="Finalidade">{{ $c->finalidade }}</td>
+                                <td data-rotulo="Versão">{{ $c->versao_termo }}</td>
+                                <td data-rotulo="Concedido em">{{ \App\Support\FusoHorario::formatar($c->aceito_em) }}</td>
+                                <td data-rotulo="Revogado em">{{ \App\Support\FusoHorario::formatar($c->revogado_em) }}</td>
+                                <td data-rotulo="Situação">
                                     @if ($c->revogado_em)
                                         <span class="internal-badge danger">Revogado</span>
                                     @else

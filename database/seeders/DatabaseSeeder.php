@@ -2,24 +2,24 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * "php artisan db:seed" (ou "migrate:fresh --seed").
+     *
+     * Em produção, só o administrador inicial é criado. Os dados fictícios
+     * de demonstração ficam restritos ao ambiente local e de testes.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (app()->environment(['local', 'testing'])) {
+            $this->call(DadosDemonstracaoSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+            return;
+        }
+
+        $this->call(AdministradorInicialSeeder::class);
     }
 }

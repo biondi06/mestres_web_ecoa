@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Perfil;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -40,5 +41,42 @@ class User extends Authenticatable
     public function consentimentos()
     {
         return $this->hasMany(Consentimento::class);
+    }
+
+    /*
+     * Cada perfil tem uma tabela própria com os dados específicos dele
+     * (ex.: registro profissional do fonoaudiólogo). O campo "perfil" diz qual
+     * delas vale para este usuário.
+     */
+
+    public function fonoaudiologo()
+    {
+        return $this->hasOne(Fonoaudiologo::class, 'usuario_id');
+    }
+
+    public function responsavelLegal()
+    {
+        return $this->hasOne(ResponsavelLegal::class, 'usuario_id');
+    }
+
+    public function coordenadorClinico()
+    {
+        return $this->hasOne(CoordenadorClinico::class, 'usuario_id');
+    }
+
+    public function administradorTi()
+    {
+        return $this->hasOne(AdministradorTi::class, 'usuario_id');
+    }
+
+    /** O perfil como enum (null se a conta ainda não tem perfil válido). */
+    public function perfilEnum(): ?Perfil
+    {
+        return Perfil::tryFrom((string) $this->perfil);
+    }
+
+    public function temPerfil(Perfil $perfil): bool
+    {
+        return $this->perfilEnum() === $perfil;
     }
 }

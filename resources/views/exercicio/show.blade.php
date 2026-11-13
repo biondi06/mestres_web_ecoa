@@ -47,7 +47,8 @@
                     </div>
                 </div>
             @empty
-                <p class="clinico-vazio">Nenhum vídeo anexado.</p>
+                <x-estado-vazio icone="bi-camera-video" titulo="Nenhum vídeo ainda"
+                    :texto="auth()->user()->can('update', $exercicio) ? 'Um vídeo curto de demonstração ajuda a família a fazer o exercício do jeito certo em casa.' : null" />
             @endforelse
 
             @can('update', $exercicio)

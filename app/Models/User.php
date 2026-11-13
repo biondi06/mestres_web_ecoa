@@ -83,7 +83,12 @@ class User extends Authenticatable
      */
     public function fotoUrl(): ?string
     {
-        return null;
+        // A foto fica no disco privado e só é entregue pela rota perfil.foto
+        // (a própria pessoa logada). O "v" muda quando a foto muda, para o
+        // navegador não mostrar a versão antiga do cache.
+        return $this->foto_caminho
+            ? route('perfil.foto', ['v' => substr(md5($this->foto_caminho), 0, 8)])
+            : null;
     }
 
     public function temPerfil(Perfil $perfil): bool

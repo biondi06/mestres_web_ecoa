@@ -3338,3 +3338,159 @@ footer {
 .app-conteudo .hero { border-radius: 16px; overflow: hidden; margin-bottom: 24px; }
 .app-conteudo .hero .container { padding: 0 32px; }
 @media (max-width: 960px) { .app-conteudo .hero .container { padding: 0 20px; } }
+
+/* =========================================================
+   PERFIL DO FONOAUDIÓLOGO: ficha com abas, estados vazios,
+   Meu perfil e configurações de segurança
+========================================================= */
+
+/* Estado vazio com orientação (componente x-estado-vazio) */
+.estado-vazio { text-align: center; padding: 28px 16px; color: var(--muted); }
+.estado-vazio-icone {
+    width: 52px; height: 52px; border-radius: 50%; display: inline-grid; place-items: center;
+    background: rgba(27, 94, 90, .08); color: var(--teal-700); font-size: 23px; margin-bottom: 10px;
+}
+.estado-vazio strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.estado-vazio p { margin: 0 auto; max-width: 52ch; font-size: 13.5px; line-height: 1.55; }
+.estado-vazio-acoes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+/* Cabeçalho da ficha da criança */
+.ficha-cabecalho { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.ficha-avatar {
+    width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--teal-700), var(--teal-900)); color: var(--white);
+    font-family: 'Newsreader', Georgia, serif; font-size: 22px; font-weight: 600;
+}
+.ficha-avatar.pequeno { width: 38px; height: 38px; border-radius: 11px; font-size: 15px; }
+.ficha-identificacao { flex: 1; min-width: 220px; }
+.ficha-identificacao h1 { font-family: 'Newsreader', Georgia, serif; font-size: 28px; margin: 0; line-height: 1.15; }
+.ficha-identificacao p { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+.ficha-identificacao p span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Abas */
+.abas-lista {
+    display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
+    overflow-x: auto; scrollbar-width: thin;
+}
+.abas-lista [role=tab] {
+    display: inline-flex; align-items: center; gap: 7px; padding: 11px 16px; white-space: nowrap;
+    background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer;
+}
+.abas-lista [role=tab]:hover { color: var(--ink); }
+.abas-lista [role=tab][aria-selected="true"] { color: var(--teal-800); border-bottom-color: var(--teal-700); font-weight: 600; }
+.abas-lista [role=tab]:focus-visible { outline: 2px solid var(--teal-700); outline-offset: -2px; border-radius: 6px 6px 0 0; }
+.abas-contador {
+    min-width: 20px; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: var(--paper-dim); color: var(--muted);
+}
+[aria-selected="true"] .abas-contador { background: rgba(27, 94, 90, .12); color: var(--teal-800); }
+/* Sem JS as abas não existem: os painéis aparecem empilhados. */
+.abas:not(.abas-ativas) .abas-lista { display: none; }
+.abas:not(.abas-ativas) .aba-painel { margin-bottom: 28px; }
+.aba-painel:focus-visible { outline: 2px solid rgba(27, 94, 90, .3); outline-offset: 4px; border-radius: 8px; }
+
+/* Resumo da visão geral */
+.resumo-ficha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.resumo-item {
+    display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 12px;
+    background: var(--white); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit;
+    border: 1px solid transparent; transition: border-color .15s;
+}
+.resumo-item:hover, .resumo-item:focus-visible { border-color: rgba(27, 94, 90, .3); }
+.resumo-rotulo { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.resumo-item strong { font-size: 16.5px; color: var(--ink); }
+.resumo-detalhe { font-size: 12.5px; color: var(--muted); }
+
+.subtitulo { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 4px 0 6px; }
+
+/* Exercícios do plano */
+.exercicios-do-plano { display: grid; gap: 12px; }
+.exercicio-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.exercicio-item header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.exercicio-item h3 { font-size: 15px; margin: 6px 0 2px; }
+.exercicio-item h3 a { color: var(--ink); text-decoration: none; }
+.exercicio-item h3 a:hover { text-decoration: underline; }
+.exercicio-item .meta { font-size: 12.5px; color: var(--muted); }
+.exercicio-orientacao {
+    margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 13px;
+    background: rgba(198, 135, 58, .1); color: #6b4718;
+}
+.exercicio-instrucoes { margin: 10px 0 0; font-size: 13.5px; line-height: 1.55; color: #33423c; white-space: pre-line; }
+.exercicio-video { margin-top: 10px; }
+.exercicio-video summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--teal-700); list-style: none; display: inline-flex; gap: 6px; align-items: center; }
+.exercicio-video summary::-webkit-details-marker { display: none; }
+.exercicio-video video { width: 100%; max-height: 320px; margin-top: 8px; border-radius: 10px; background: #000; }
+.atribuir-exercicio { margin-top: 16px; }
+.dica-pequena { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.opcional { font-weight: 400; color: var(--muted); }
+
+/* Discussão */
+.clinico-comentario.meu { background: rgba(27, 94, 90, .04); border-radius: 10px; padding: 10px 12px; border-bottom: 0; margin-bottom: 6px; }
+.clinico-comentario.novo { background: rgba(198, 135, 58, .07); border-radius: 10px; padding: 10px 12px; border-bottom: 0; margin-bottom: 6px; }
+.ponto-novo { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); margin-right: 6px; vertical-align: 1px; }
+
+/* Diário: legenda das cores */
+.legenda { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 3px 0 8px; vertical-align: 0; }
+.legenda.sessao { background: var(--teal-700); }
+.legenda.casa { background: var(--amber); }
+.formulario-origem { margin: 8px 0 0; }
+
+/* Formulário em uma linha (campo + botão) */
+.clinico-form.linha-unica { grid-template-columns: 1fr auto; align-items: end; }
+
+/* Painel */
+a.clinico-numero { text-decoration: none; color: inherit; border: 1px solid transparent; transition: border-color .15s; }
+a.clinico-numero:hover, a.clinico-numero:focus-visible { border-color: rgba(27, 94, 90, .3); }
+.clinico-numero span i { margin-right: 3px; }
+.atencao-card { border-left: 4px solid var(--amber); }
+.criancas-atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.crianca-atalho {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); text-decoration: none; color: inherit;
+}
+.crianca-atalho:hover, .crianca-atalho:focus-visible { border-color: rgba(27, 94, 90, .35); background: var(--paper); }
+.crianca-atalho strong { display: block; font-size: 14px; }
+.crianca-atalho small { display: block; font-size: 12px; color: var(--muted); }
+
+/* Meu perfil */
+.perfil-grade { display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start; }
+.perfil-foto { text-align: center; }
+.perfil-foto h2 { justify-content: flex-start; }
+.perfil-avatar-grande {
+    width: 132px; height: 132px; border-radius: 50%; margin: 6px auto 16px; overflow: hidden;
+    display: grid; place-items: center; background: var(--amber); color: #241505;
+    font-size: 44px; font-weight: 700; box-shadow: var(--shadow-md);
+}
+.perfil-avatar-grande img { width: 100%; height: 100%; object-fit: cover; }
+.perfil-escolher { cursor: pointer; }
+.perfil-remover-foto { margin-top: 12px; }
+.clinico-campo input[readonly] { background: var(--paper); color: var(--muted); cursor: default; }
+input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid rgba(22,35,31,.18); border-radius: 9px; font: inherit; font-size: 14px; }
+
+/* Segurança */
+.seguranca-passos { margin: 0 0 12px; padding-left: 20px; font-size: 13.5px; color: #33423c; line-height: 1.7; }
+.seguranca-qr { display: grid; place-items: center; min-height: 190px; padding: 12px; background: var(--white); border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); }
+.seguranca-codigos {
+    list-style: none; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+    background: var(--paper); border-radius: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+}
+
+@media (max-width: 960px) {
+    .perfil-grade { grid-template-columns: 1fr; }
+    .resumo-ficha { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    .clinico-form.linha-unica { grid-template-columns: 1fr; }
+    .ficha-cabecalho .clinico-acoes { width: 100%; }
+    .ficha-cabecalho .clinico-acoes .clinico-btn { flex: 1; }
+    .seguranca-codigos { grid-template-columns: 1fr; }
+}
+
+/* A landing page estiliza o elemento <header> em geral (barra fixa escura).
+   Dentro do conteúdo do layout, <header> é só o cabeçalho de um cartão
+   (ex.: cada exercício): sem fundo, sem posição fixa. */
+.app-conteudo header {
+    position: static; z-index: auto; background: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0;
+}

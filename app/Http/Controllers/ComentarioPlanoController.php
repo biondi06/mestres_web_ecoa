@@ -30,6 +30,6 @@ class ComentarioPlanoController extends Controller
             'data_hora' => now(),
         ]);
 
-        return redirect()->to(route('planos.show', $plano).'#comentarios')->with('status', 'Comentário publicado.');
+        return $this->voltarParaAba($request, 'Comentário publicado.');
     }
 }

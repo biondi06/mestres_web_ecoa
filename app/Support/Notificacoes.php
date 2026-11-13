@@ -71,7 +71,19 @@ class Notificacoes
      */
     public static function errosDeValidacao(?ViewErrorBag $erros): array
     {
-        return $erros ? $erros->getBag('default')->toArray() : [];
+        if (! $erros) {
+            return [];
+        }
+
+        // Junta todos os "bags": o Fortify usa bags próprios (ex.: a troca de
+        // senha grava em "updatePassword"); só o "default" deixaria esses
+        // erros sem aparecer.
+        $todos = [];
+        foreach ($erros->getBags() as $bag) {
+            $todos = array_merge($todos, $bag->toArray());
+        }
+
+        return $todos;
     }
 
     /** Resposta JSON padrão para requisições AJAX (lida pelo notificacoes.js). */

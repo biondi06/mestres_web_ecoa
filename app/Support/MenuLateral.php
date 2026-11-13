@@ -60,6 +60,7 @@ class MenuLateral
             [
                 'titulo' => 'Minha conta',
                 'itens' => [
+                    self::item('Meu perfil', 'perfil.show', 'bi-person-circle', ['perfil.*']),
                     self::item('Meus dados (LGPD)', 'lgpd.meus-dados', 'bi-file-earmark-lock', ['lgpd.*']),
                     self::item('Segurança', 'security.index', 'bi-key', ['security.*']),
                 ],

@@ -1,88 +1,127 @@
 {{--
-    Painel de segurança da conta — requisitos 1.5 (2FA implementada) e
-    1.6 (validação do 2FA após autenticação primária). CSS vem do
-    app.css global (classes .internal-*).
+    Configurações de segurança: senha e verificação em duas etapas
+    (requisitos 1.5 e 1.6). Rotas do Laravel Fortify; mensagens do Fortify
+    são traduzidas em App\Support\Notificacoes e aparecem como toast.
+    JS: resources/js/seguranca/dois-fatores.js (QR code e códigos de recuperação).
 --}}
-<x-layouts.app titulo="Segurança da conta" :trilha="[['Configurações de segurança']]">
+<x-layouts.app titulo="Configurações de segurança" :trilha="[['Configurações de segurança']]" :js="['resources/js/seguranca/dois-fatores.js']">
 
-    <div class="container">
-        <div class="internal-panel">
-            <h4>Verificação em duas etapas</h4>
-            <p class="security-desc" style="margin-bottom:24px;">
-                Protege sua conta exigindo um código adicional, gerado por um
-                aplicativo autenticador (ex: Google Authenticator), além da senha.
+    <div class="clinico-cabecalho">
+        <div>
+            <h1>Configurações de segurança</h1>
+            <p>Senha e verificação em duas etapas da sua conta.</p>
+        </div>
+    </div>
+
+    <div class="clinico-grid">
+
+        {{-- ============================ SENHA ============================ --}}
+        <section class="clinico-card">
+            <h2><span><i class="bi bi-key" aria-hidden="true"></i> Senha</span></h2>
+            <p class="clinico-texto" style="color:var(--muted); margin-bottom:14px;">
+                Use pelo menos 8 caracteres. Uma frase longa é mais segura e mais fácil de lembrar do que uma senha curta e complicada.
             </p>
 
-            {{-- Os códigos do Fortify (ex.: two-factor-authentication-disabled) são
-                 traduzidos em App\Support\Notificacoes e aparecem como toast. --}}
+            <form method="POST" action="{{ route('user-password.update') }}" class="clinico-form">
+                @csrf
+                @method('PUT')
+                <div class="clinico-campo">
+                    <label for="current_password">Senha atual</label>
+                    <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+                </div>
+                <div class="clinico-campo">
+                    <label for="password">Nova senha</label>
+                    <input type="password" id="password" name="password" required autocomplete="new-password" minlength="8">
+                </div>
+                <div class="clinico-campo">
+                    <label for="password_confirmation">Confirme a nova senha</label>
+                    <input type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password" minlength="8">
+                </div>
+                <div><button type="submit" class="clinico-btn" data-carregando="Alterando…"><i class="bi bi-check2" aria-hidden="true"></i> Alterar senha</button></div>
+            </form>
+        </section>
 
-            {{-- ===================== ESTADO: DESATIVADO ===================== --}}
+        {{-- =================== VERIFICAÇÃO EM DUAS ETAPAS =================== --}}
+        <section class="clinico-card">
+            <h2>
+                <span><i class="bi bi-phone" aria-hidden="true"></i> Verificação em duas etapas</span>
+                @if (! $user->two_factor_secret)
+                    <span class="internal-badge neutral">Desativada</span>
+                @elseif (! $user->two_factor_confirmed_at)
+                    <span class="internal-badge warning">Aguardando confirmação</span>
+                @else
+                    <span class="internal-badge success">Ativada</span>
+                @endif
+            </h2>
+            <p class="clinico-texto" style="color:var(--muted); margin-bottom:14px;">
+                Além da senha, o login pede um código gerado por um aplicativo autenticador (ex.: Google Authenticator).
+                @if (in_array($user->perfil, ['fonoaudiologo', 'coordenador_clinico', 'administrador_ti'], true))
+                    É obrigatória para o seu perfil, porque você acessa dados de saúde.
+                @endif
+            </p>
+
+            {{-- DESATIVADA --}}
             @if (! $user->two_factor_secret)
-                <span class="internal-badge neutral" style="margin-bottom:12px; display:inline-block;">Desativada</span>
-                <p style="margin-bottom:18px;">Sua conta ainda não usa verificação em duas etapas.</p>
-
                 <form method="POST" action="{{ route('two-factor.enable') }}">
                     @csrf
-                    <button type="submit" class="btn-ecoa" style="width:auto; padding:11px 22px;">Ativar verificação em duas etapas</button>
+                    <button type="submit" class="clinico-btn"><i class="bi bi-shield-plus" aria-hidden="true"></i> Ativar verificação em duas etapas</button>
                 </form>
 
-            {{-- ============== ESTADO: ATIVADA, AGUARDANDO CONFIRMAÇÃO ============== --}}
+            {{-- ATIVADA, AGUARDANDO CONFIRMAÇÃO --}}
             @elseif (! $user->two_factor_confirmed_at)
-                <span class="internal-badge warning" style="margin-bottom:12px; display:inline-block;">Aguardando confirmação</span>
-                <p style="margin-bottom:18px;">Escaneie o QR code abaixo no seu aplicativo autenticador e informe o código gerado.</p>
+                <ol class="seguranca-passos">
+                    <li>Abra o aplicativo autenticador no celular.</li>
+                    <li>Escaneie o QR code abaixo.</li>
+                    <li>Digite o código de 6 dígitos que aparecer.</li>
+                </ol>
 
-                <div id="qr-code" style="text-align:center;">Carregando QR code...</div>
+                <div class="seguranca-qr" id="qrCode" data-url="{{ route('two-factor.qr-code') }}" aria-live="polite">
+                    <span class="spinner-ecoa" aria-hidden="true"></span> Carregando QR code…
+                </div>
 
-                <form method="POST" action="{{ route('two-factor.confirm') }}" style="margin-top:18px;">
+                <form method="POST" action="{{ route('two-factor.confirm') }}" class="clinico-form" style="margin-top:14px;">
                     @csrf
-                    <div class="auth-form-group">
+                    <div class="clinico-campo">
                         <label for="code">Código de 6 dígitos</label>
-                        <input type="text" name="code" id="code" inputmode="numeric" autofocus required>
+                        <input type="text" name="code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
                     </div>
-                    <button type="submit" class="btn-ecoa" style="width:auto; padding:11px 22px;">Confirmar e ativar</button>
+                    <div class="clinico-acoes">
+                        <button type="submit" class="clinico-btn"><i class="bi bi-check2-circle" aria-hidden="true"></i> Confirmar e ativar</button>
+                    </div>
                 </form>
 
-                {{-- Permite recomeçar do zero se o QR não carregar ou o usuário desistir --}}
-                <form method="POST" action="{{ route('two-factor.disable') }}" style="margin-top:14px;">
+                <form method="POST" action="{{ route('two-factor.disable') }}" style="margin-top:10px;">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-outline" style="width:auto; padding:9px 16px;">Cancelar e reiniciar</button>
+                    <button type="submit" class="clinico-btn secundario pequeno"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Cancelar e recomeçar</button>
                 </form>
 
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-                <script>
-                    $.get("{{ route('two-factor.qr-code') }}", function (data) {
-                        $('#qr-code').html(data.svg);
-                    }).fail(function () {
-                        $('#qr-code').text('Não foi possível carregar o QR code. Clique em "Cancelar e reiniciar" e ative novamente.');
-                    });
-                </script>
-
-            {{-- ===================== ESTADO: ATIVADA E CONFIRMADA ===================== --}}
+            {{-- ATIVADA E CONFIRMADA --}}
             @else
-                <span class="internal-badge success" style="margin-bottom:12px; display:inline-block;">Ativada</span>
-                <p style="margin-bottom:18px;">Sua conta está protegida por verificação em duas etapas.</p>
+                <div class="clinico-acoes" style="margin-bottom:12px;">
+                    <button type="button" class="clinico-btn secundario" id="verCodigos" data-url="{{ route('two-factor.recovery-codes') }}">
+                        <i class="bi bi-eye" aria-hidden="true"></i> Ver códigos de recuperação
+                    </button>
+                    <form method="POST" action="{{ route('two-factor.regenerate-recovery-codes') }}"
+                          data-confirmar="Os códigos atuais deixam de funcionar. Guarde os novos em um lugar seguro." data-confirmar-titulo="Gerar novos códigos?" data-confirmar-botao="Gerar novos" data-confirmar-tipo="aviso">
+                        @csrf
+                        <button type="submit" class="clinico-btn secundario"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Gerar novos códigos</button>
+                    </form>
+                </div>
+                <div id="codigosRecuperacao" hidden>
+                    <p class="dica" style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">Cada código vale uma vez. Use se perder o celular.</p>
+                    <ul class="seguranca-codigos"></ul>
+                </div>
 
-                <button id="show-codes" class="btn-outline" style="width:auto; padding:9px 16px; margin-bottom:14px;">Ver códigos de recuperação</button>
-                <ul id="recovery-codes" style="list-style:none; font-family:'IBM Plex Mono', monospace; font-size:12.5px; margin-bottom:18px;"></ul>
-
-                <form method="POST" action="{{ route('two-factor.disable') }}">
+                <form method="POST" action="{{ route('two-factor.disable') }}" style="margin-top:16px;"
+                      data-confirmar="Sua conta ficará protegida só pela senha.{{ in_array($user->perfil, ['fonoaudiologo', 'coordenador_clinico', 'administrador_ti'], true) ? ' Como seu perfil exige 2FA, você terá que ativá-la de novo para continuar usando o sistema.' : '' }}"
+                      data-confirmar-titulo="Desativar a verificação em duas etapas?" data-confirmar-botao="Desativar">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-outline" style="width:auto; padding:9px 16px; border-color:var(--danger); color:var(--danger);">Desativar verificação em duas etapas</button>
+                    <button type="submit" class="clinico-btn perigo pequeno"><i class="bi bi-shield-x" aria-hidden="true"></i> Desativar</button>
                 </form>
-
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-                <script>
-                    $('#show-codes').on('click', function () {
-                        $.get("{{ route('two-factor.recovery-codes') }}", function (codes) {
-                            const list = codes.map(c => `<li>${c}</li>`).join('');
-                            $('#recovery-codes').html(list);
-                        });
-                    });
-                </script>
             @endif
-        </div>
+        </section>
     </div>
 
 </x-layouts.app>

@@ -272,7 +272,7 @@ class FonoaudiologoFluxoTest extends TestCase
             $this->actingAs($this->marina)->get($url)->assertOk();
         }
 
-        $this->actingAs($this->marina)->get('/home')->assertSee('Lucas')->assertSee('crianças acompanhadas');
+        $this->actingAs($this->marina)->get('/home')->assertSee('Lucas')->assertSee('crianças atendidas');
     }
 
     // ---------------- auxiliares ----------------

@@ -4,7 +4,8 @@
     Parâmetros: $evolucoes (coleção ou paginação), $mostrarPlano (bool).
 --}}
 @if ($evolucoes->isEmpty())
-    <p class="clinico-vazio">Nenhum registro no diário ainda.</p>
+    <x-estado-vazio icone="bi-journal" titulo="Nenhum registro no diário ainda"
+        texto="Sessões clínicas e práticas em casa aparecem aqui, da mais recente para a mais antiga." />
 @else
     <ul class="clinico-diario">
         @foreach ($evolucoes as $registro)

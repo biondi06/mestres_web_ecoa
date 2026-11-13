@@ -6,6 +6,7 @@ use App\Enums\Perfil;
 use App\Models\AuditoriaLog;
 use App\Models\ConviteAcesso;
 use App\Models\Crianca;
+use App\Models\Exercicio;
 use App\Models\ResponsavelLegal;
 use App\Models\User;
 use App\Support\EnvioDeConvite;
@@ -120,16 +121,38 @@ class CriancaController extends Controller
         ]);
 
         // Diário de evolução: histórico completo da criança, do mais recente.
+        // O "fragment" faz a paginação voltar para a aba Evolução.
         $evolucoes = $crianca->evolucoes()
             ->with(['relator', 'plano', 'exerciciosRealizados.exercicio'])
             ->latest('data_registro')
             ->latest('id')
-            ->paginate(10);
+            ->paginate(10, ['*'], 'pagina')
+            ->fragment('aba-evolucao');
+
+        // A ficha trabalha sempre sobre o PLANO ATUAL (o ativo; se não houver,
+        // o mais recente). Assim plano, exercícios e evolução ficam em abas da
+        // mesma página, sem voltar para listas separadas.
+        $usuario = $request->user();
+        $planoAtual = $crianca->planos->firstWhere('status', 'ativo') ?? $crianca->planos->first();
+
+        if ($planoAtual) {
+            $planoAtual->load(['atribuicoes.exercicio.videos']);
+        }
 
         return view('crianca.show', [
             'crianca' => $crianca,
             'evolucoes' => $evolucoes,
-            'papel' => $crianca->papelDoFonoaudiologo($request->user()),
+            'papel' => $crianca->papelDoFonoaudiologo($usuario),
+            'planoAtual' => $planoAtual,
+            'outrosPlanos' => $crianca->planos->reject(fn ($p) => $p->is($planoAtual)),
+            // Discussão interna: só para quem a Policy permite (o responsável legal não).
+            'comentarios' => $planoAtual && $usuario->can('verComentarios', $planoAtual)
+                ? $planoAtual->comentarios()->with('autor.usuario')->orderBy('data_hora')->get()
+                : null,
+            'disponiveis' => $planoAtual && $usuario->can('atribuirExercicio', $planoAtual)
+                ? Exercicio::whereNotIn('id', $planoAtual->atribuicoes->pluck('exercicio_id'))->orderBy('fonema')->orderBy('nome')->get()
+                : collect(),
+            'ultimaEvolucao' => $crianca->evolucoes()->latest('data_registro')->latest('id')->first(),
         ]);
     }
 

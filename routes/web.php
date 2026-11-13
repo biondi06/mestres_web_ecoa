@@ -6,6 +6,7 @@ use App\Http\Controllers\ComentarioPlanoController;
 use App\Http\Controllers\CriancaController;
 use App\Http\Controllers\ExercicioController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PlanoExercicioController;
 use App\Http\Controllers\PlanoTerapeuticoController;
 use App\Http\Controllers\RegistroEvolucaoController;
@@ -24,6 +25,12 @@ Route::middleware(['auth', 'two_factor_required'])->group(function () {
 
     // Painel inicial: cada perfil vê o seu (HomeController).
     Route::get('/home', HomeController::class)->name('home');
+
+    // Meu perfil: dados da PRÓPRIA conta (fora do "consent_active", como Meus dados).
+    Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil.show');
+    Route::put('/perfil', [PerfilController::class, 'update'])->name('perfil.update');
+    Route::get('/perfil/foto', [PerfilController::class, 'foto'])->name('perfil.foto');
+    Route::delete('/perfil/foto', [PerfilController::class, 'removerFoto'])->name('perfil.foto.remover');
 
     // Áreas que tratam dados exigem consentimento ativo (requisito 4.6).
     // Sem ele, o middleware "consent_active" leva o usuário a /meus-dados.

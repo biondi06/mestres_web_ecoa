@@ -82,7 +82,7 @@ class RegistroEvolucaoController extends Controller
             ]);
         });
 
-        return back()->with('status', $origem === RegistroEvolucao::ORIGEM_SESSAO
+        return $this->voltarParaAba($request, $origem === RegistroEvolucao::ORIGEM_SESSAO
             ? 'Sessão registrada no diário de evolução.'
             : 'Prática em casa registrada. Obrigado!');
     }

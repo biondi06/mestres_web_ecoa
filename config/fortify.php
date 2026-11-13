@@ -165,7 +165,10 @@ return [
     Features::registration(),   // Permite o cadastro de novos usuários.
     Features::resetPasswords(),  // Permite recuperação e redefinição de senha.
     // Features::emailVerification(),
-    Features::updateProfileInformation(), // Permite atualização das informações do perfil.
+    // Features::updateProfileInformation() fica DESLIGADA de propósito: a rota
+    // dela trocava o e-mail da conta sem pedir a senha (com uma sessão roubada,
+    // daria para trocar o e-mail e redefinir a senha). O "Meu perfil" usa o
+    // PerfilController, que não altera e-mail nem perfil de acesso.
     Features::updatePasswords(), // Permite alteração da senha da conta.
     Features::twoFactorAuthentication([ // Habilita a autenticação em dois fatores.
         'confirm' => true,

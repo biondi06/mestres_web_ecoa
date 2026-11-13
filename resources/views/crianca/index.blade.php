@@ -29,7 +29,20 @@
         </form>
 
         @if ($criancas->isEmpty())
-            <p class="clinico-vazio">Nenhuma criança encontrada.</p>
+            @if ($busca !== '')
+                <x-estado-vazio icone="bi-search" :titulo="'Nenhuma criança com “'.$busca.'”'"
+                    texto="Confira a grafia ou busque só pelo primeiro nome.">
+                    <a href="{{ route('criancas.index') }}" class="clinico-btn secundario">Limpar busca</a>
+                </x-estado-vazio>
+            @elseif (auth()->user()->can('create', App\Models\Crianca::class))
+                <x-estado-vazio icone="bi-people" titulo="Nenhuma criança cadastrada ainda"
+                    texto="Ao cadastrar, você se torna o fonoaudiólogo responsável pelo caso e o responsável legal recebe um convite por e-mail.">
+                    <a href="{{ route('criancas.create') }}" class="clinico-btn ambar"><i class="bi bi-person-plus" aria-hidden="true"></i> Cadastrar criança</a>
+                </x-estado-vazio>
+            @else
+                <x-estado-vazio icone="bi-people" titulo="Nenhuma criança para mostrar"
+                    texto="As crianças aparecem aqui quando um fonoaudiólogo as cadastra e vincula ao seu acesso." />
+            @endif
         @else
             <table class="clinico-tabela">
                 <thead><tr><th>Nome</th><th>Idade</th><th>Plano ativo</th><th>Último registro</th></tr></thead>

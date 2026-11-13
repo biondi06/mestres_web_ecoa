@@ -31,20 +31,20 @@ class LayoutBaseTest extends TestCase
     public function test_menu_de_cada_perfil_tem_so_o_que_ele_pode_usar(): void
     {
         $this->assertSame(
-            ['Painel', 'Minhas crianças', 'Biblioteca de exercícios', 'Meus dados (LGPD)', 'Segurança'],
+            ['Painel', 'Minhas crianças', 'Biblioteca de exercícios', 'Meu perfil', 'Meus dados (LGPD)', 'Segurança'],
             $this->rotulos($this->profissional(Perfil::Fonoaudiologo))
         );
         $this->assertSame(
-            ['Painel', 'Pacientes', 'Biblioteca de exercícios', 'Auditoria e logs', 'Meus dados (LGPD)', 'Segurança'],
+            ['Painel', 'Pacientes', 'Biblioteca de exercícios', 'Auditoria e logs', 'Meu perfil', 'Meus dados (LGPD)', 'Segurança'],
             $this->rotulos($this->profissional(Perfil::CoordenadorClinico))
         );
         // Administrador de TI: nenhum item clínico (LGPD).
         $this->assertSame(
-            ['Painel', 'Acessos profissionais', 'Auditoria e logs', 'Meus dados (LGPD)', 'Segurança'],
+            ['Painel', 'Acessos profissionais', 'Auditoria e logs', 'Meu perfil', 'Meus dados (LGPD)', 'Segurança'],
             $this->rotulos($this->profissional(Perfil::AdministradorTi))
         );
         $this->assertSame(
-            ['Painel', 'Minhas crianças', 'Meus dados (LGPD)', 'Segurança'],
+            ['Painel', 'Minhas crianças', 'Meu perfil', 'Meus dados (LGPD)', 'Segurança'],
             $this->rotulos($this->responsavel())
         );
     }

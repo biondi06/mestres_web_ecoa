@@ -41,7 +41,24 @@
     </form>
 
     @if ($exercicios->isEmpty())
-        <section class="clinico-card"><p class="clinico-vazio">Nenhum exercício encontrado com esses filtros.</p></section>
+        <section class="clinico-card">
+            @if (array_filter($filtros))
+                <x-estado-vazio icone="bi-funnel" titulo="Nenhum exercício com esses filtros"
+                    texto="Tente outro fonema ou dificuldade, ou cadastre um exercício novo para esse caso.">
+                    <a href="{{ route('exercicios.index') }}" class="clinico-btn secundario">Limpar filtros</a>
+                    @can('create', App\Models\Exercicio::class)
+                        <a href="{{ route('exercicios.create') }}" class="clinico-btn ambar"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo exercício</a>
+                    @endcan
+                </x-estado-vazio>
+            @else
+                <x-estado-vazio icone="bi-collection-play" titulo="A biblioteca está vazia"
+                    texto="Cadastre um exercício uma vez e reaproveite em todos os planos que precisarem dele.">
+                    @can('create', App\Models\Exercicio::class)
+                        <a href="{{ route('exercicios.create') }}" class="clinico-btn ambar"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cadastrar o primeiro exercício</a>
+                    @endcan
+                </x-estado-vazio>
+            @endif
+        </section>
     @else
         <div class="clinico-exercicios">
             @foreach ($exercicios as $exercicio)

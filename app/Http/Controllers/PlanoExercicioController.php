@@ -38,7 +38,7 @@ class PlanoExercicioController extends Controller
             'data_atribuicao' => now()->toDateString(),
         ]);
 
-        return redirect()->route('planos.show', $plano)->with('status', 'Exercício atribuído ao plano.');
+        return $this->voltarParaAba($request, 'Exercício atribuído ao plano.');
     }
 
     public function destroy(PlanoTerapeutico $plano, PlanoExercicio $atribuicao): RedirectResponse
@@ -50,6 +50,6 @@ class PlanoExercicioController extends Controller
 
         $atribuicao->delete();
 
-        return redirect()->route('planos.show', $plano)->with('status', 'Exercício removido do plano.');
+        return $this->voltarParaAba(request(), 'Exercício removido do plano.');
     }
 }

@@ -18,6 +18,9 @@ export default defineConfig({
                 'resources/js/registro-evolucao/formulario.js',
                 'resources/js/exercicio/biblioteca.js',
                 'resources/js/arquivo-video/upload.js',
+                'resources/js/crianca/ficha.js',
+                'resources/js/perfil/foto.js',
+                'resources/js/seguranca/dois-fatores.js',
             ],
             refresh: true,
             fonts: [

@@ -112,9 +112,12 @@ class DadosDemonstracaoSeeder extends Seeder
             $pedro->fonoaudiologos()->attach([$paulo->id => ['papel' => 'responsavel']]);
 
             // ---------------- Planos terapêuticos ----------------
-            $planoLucas = $this->plano($lucas, $marina, 'Troca fonológica (/r/ por /l/)', '/r/, /l/', 'Produzir /r/ fraco em palavras isoladas até o fim do semestre; generalizar para frases.', 60);
-            $planoSofia = $this->plano($sofia, $marina, 'Ceceio anterior', '/s/, /z/', 'Manter a língua atrás dos dentes na produção de /s/ em conversa espontânea.', 40);
-            $planoPedro = $this->plano($pedro, $paulo, 'Atraso de fala', '/ʃ/, /ʎ/, /p/ /t/ /k/', 'Ampliar o repertório de sons e a inteligibilidade em frases curtas.', 25);
+            $planoLucas = $this->plano($lucas, $marina, 'Troca fonológica (/r/ por /l/)', '/r/, /l/', "Produzir /r/ fraco em palavras isoladas até o fim do semestre
+Generalizar /r/ para frases curtas", 60);
+            $planoSofia = $this->plano($sofia, $marina, 'Ceceio anterior', '/s/, /z/', "Manter a língua atrás dos dentes na produção de /s/ em palavras
+Manter a língua atrás dos dentes na produção de /s/ em conversa espontânea", 40);
+            $planoPedro = $this->plano($pedro, $paulo, 'Atraso de fala', '/ʃ/, /ʎ/, /p/ /t/ /k/', "Ampliar o repertório de sons
+Melhorar a inteligibilidade em frases curtas", 25);
 
             $this->atribuir($planoLucas, $exercicios['Motorzinho'], 'Fazer antes do jantar, 3 vezes por semana.', 55);
             $this->atribuir($planoLucas, $exercicios['Palavras com R fraco'], 'Só depois de dominar o Motorzinho.', 20);
@@ -167,7 +170,7 @@ class DadosDemonstracaoSeeder extends Seeder
 
     private function plano(Crianca $crianca, Fonoaudiologo $fono, string $tipo, string $fonemas, string $metas, int $diasAtras): PlanoTerapeutico
     {
-        return PlanoTerapeutico::create([
+        $plano = PlanoTerapeutico::create([
             'crianca_id' => $crianca->id,
             'fonoaudiologo_responsavel_id' => $fono->id,
             'tipo_dificuldade' => $tipo,
@@ -176,6 +179,14 @@ class DadosDemonstracaoSeeder extends Seeder
             'status' => 'ativo',
             'data_criacao' => now()->subDays($diasAtras)->toDateString(),
         ]);
+        $plano->sincronizarMetas(); // uma meta acompanhada por linha, como no cadastro pela tela
+
+        // A primeira meta do plano mais antigo já atingida, para a demonstração mostrar o progresso.
+        if ($diasAtras >= 60) {
+            $plano->metasAcompanhadas()->first()?->update(['atingida_em' => now()->subDays(7)->toDateString()]);
+        }
+
+        return $plano;
     }
 
     private function atribuir(PlanoTerapeutico $plano, Exercicio $exercicio, ?string $observacao, int $diasAtras): void

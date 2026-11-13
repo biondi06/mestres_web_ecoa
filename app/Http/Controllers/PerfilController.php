@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\Perfil;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Support\ArquivosPrivados;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * "Meu perfil": cada pessoa edita os próprios dados de apresentação.
@@ -54,10 +54,8 @@ class PerfilController extends Controller
         if ($request->hasFile('foto')) {
             // Disco privado e nome aleatório; a foto antiga é apagada (não fica lixo pessoal guardado).
             $antiga = $usuario->foto_caminho;
-            $usuario->foto_caminho = $request->file('foto')->store('fotos-perfil', 'local');
-            if ($antiga) {
-                Storage::disk('local')->delete($antiga);
-            }
+            $usuario->foto_caminho = ArquivosPrivados::guardar($request->file('foto'), 'fotos-perfil');
+            ArquivosPrivados::apagar($antiga);
         }
         $usuario->save();
 
@@ -72,23 +70,19 @@ class PerfilController extends Controller
     }
 
     /** Entrega a foto da PRÓPRIA pessoa logada (a rota não recebe id de ninguém). */
-    public function foto(Request $request): BinaryFileResponse
+    public function foto(Request $request): Response
     {
         $caminho = $request->user()->foto_caminho;
-        $disco = Storage::disk('local');
-        abort_unless($caminho && $disco->exists($caminho), 404);
+        abort_unless($caminho, 404);
 
-        return response()->file($disco->path($caminho), [
-            'Cache-Control' => 'private, max-age=86400',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return ArquivosPrivados::responder($caminho, ['Cache-Control' => 'private, max-age=86400']);
     }
 
     public function removerFoto(Request $request): RedirectResponse
     {
         $usuario = $request->user();
         if ($usuario->foto_caminho) {
-            Storage::disk('local')->delete($usuario->foto_caminho);
+            ArquivosPrivados::apagar($usuario->foto_caminho);
             $usuario->forceFill(['foto_caminho' => null])->save();
         }
 

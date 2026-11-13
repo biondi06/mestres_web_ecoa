@@ -7,8 +7,8 @@ use App\Models\Exercicio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use App\Support\ArquivosPrivados;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Vídeos de demonstração dos exercícios.
@@ -37,7 +37,7 @@ class ArquivoVideoController extends Controller
         ]);
 
         // Nome gerado pelo Laravel (aleatório): o nome original não é usado no disco.
-        $caminho = $request->file('arquivo')->store('videos/exercicios', 'local');
+        $caminho = ArquivosPrivados::guardar($request->file('arquivo'), 'videos/exercicios');
 
         $exercicio->videos()->create([
             'titulo' => $dados['titulo'],
@@ -48,19 +48,13 @@ class ArquivoVideoController extends Controller
         return redirect()->route('exercicios.show', $exercicio)->with('status', 'Vídeo anexado ao exercício.');
     }
 
-    /** Entrega o vídeo com suporte a "Range" (permite avançar e voltar no player). */
-    public function show(ArquivoVideo $video): BinaryFileResponse
+    /** Entrega o vídeo (com "Range": dá para avançar e voltar no player). */
+    public function show(ArquivoVideo $video): Response
     {
         abort_if($video->exercicio === null, 404);
         Gate::authorize('view', $video->exercicio);
 
-        $disco = Storage::disk('local');
-        abort_unless($disco->exists($video->arquivo_url), 404);
-
-        return response()->file($disco->path($video->arquivo_url), [
-            'Cache-Control' => 'private, max-age=3600',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return ArquivosPrivados::responder($video->arquivo_url, ['Cache-Control' => 'private, max-age=3600']);
     }
 
     public function destroy(ArquivoVideo $video): RedirectResponse
@@ -68,7 +62,7 @@ class ArquivoVideoController extends Controller
         abort_if($video->exercicio === null, 404);
         Gate::authorize('update', $video->exercicio);
 
-        Storage::disk('local')->delete($video->arquivo_url);
+        ArquivosPrivados::apagar($video->arquivo_url);
         $exercicio = $video->exercicio;
         $video->delete();
 

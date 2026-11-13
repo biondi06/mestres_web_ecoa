@@ -6,9 +6,10 @@
 
 Projeto avaliativo do curso de Sistemas de Informação — Universidade de Mogi das Cruzes (6º semestre, 2026)
 
-[![DevSecOps Pipeline](https://github.com/biondi06/projeto_politicas_seguranca/actions/workflows/devsecops-pipeline.yml/badge.svg)](https://github.com/biondi06/projeto_politicas_seguranca/actions/workflows/devsecops-pipeline.yml)
+[![DevSecOps Pipeline](https://github.com/biondi06/mestres_web_ecoa/actions/workflows/devsecops-pipeline.yml/badge.svg)](https://github.com/biondi06/mestres_web_ecoa/actions/workflows/devsecops-pipeline.yml)
+[![DevSecOps Avançado](https://github.com/biondi06/mestres_web_ecoa/actions/workflows/devsecops-avancado.yml/badge.svg)](https://github.com/biondi06/mestres_web_ecoa/actions/workflows/devsecops-avancado.yml)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-9.0-4479A1?logo=mysql&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -18,38 +19,60 @@ Projeto avaliativo do curso de Sistemas de Informação — Universidade de Mogi
 
 ## Sobre o projeto
 
-O **Ecoa** é um sistema que atua como elo entre o fonoaudiólogo, demais profissionais envolvidos no caso (pediatra, terapeuta ocupacional) e a coordenação clínica, organizando planos terapêuticos fonoaudiológicos, uma biblioteca de materiais de estimulação da fala e o acompanhamento estruturado da evolução de crianças em terapia de desenvolvimento da fala.
+O **Ecoa** é um sistema que atua como elo entre o fonoaudiólogo, os demais profissionais envolvidos no caso, a coordenação clínica e a família, organizando planos terapêuticos fonoaudiológicos, uma biblioteca de exercícios de estimulação da fala (com vídeos) e o acompanhamento estruturado da evolução de crianças em terapia de desenvolvimento da fala.
 
 Como o sistema trata **dado pessoal sensível** (dado de saúde de crianças, conforme Art. 5º, II da LGPD), segurança e conformidade com a LGPD foram tratadas como parte da arquitetura desde a concepção do projeto — não como camada adicionada posteriormente.
 
 ### Problema real que o sistema resolve
 
-Crianças em acompanhamento de desenvolvimento da fala (atraso de fala, trocas fonéticas, gagueira, entre outros) costumam ser atendidas por um fonoaudiólogo que trabalha isolado da escola, do pediatra e de outros especialistas envolvidos no caso, porque:
+Crianças em acompanhamento de desenvolvimento da fala (atraso de fala, trocas fonéticas, gagueira, entre outros) costumam ser atendidas por um fonoaudiólogo que trabalha isolado da família, do pediatra e de outros especialistas envolvidos no caso, porque:
 
-- Não há canal estruturado para o fonoaudiólogo compartilhar o plano terapêutico com pediatra e terapeuta ocupacional que acompanham a mesma criança;
+- Não há canal estruturado para os profissionais compartilharem e discutirem o plano terapêutico da mesma criança;
 - Falta material padronizado de estimulação da fala que os pais possam reproduzir corretamente em casa (hoje isso costuma ser passado em papel avulso ou verbalmente);
-- O acompanhamento do progresso da criança é feito de forma informal (anotações soltas), sem histórico estruturado que ajude a ajustar a terapia ao longo do tempo.
+- O acompanhamento do progresso é feito de forma informal (anotações soltas), sem histórico estruturado que ajude a ajustar a terapia ao longo do tempo.
+
+---
+
+## Perfis e o que cada um faz
+
+Cada perfil tem o **seu próprio painel** e o menu lateral é montado no servidor a partir das permissões — um item proibido nem chega ao HTML.
+
+| Perfil | Painel inicial | Telas próprias |
+|---|---|---|
+| **Fonoaudiólogo** | Crianças atendidas, planos ativos, últimos registros e crianças sem registro recente | Cadastro de crianças (convite por e-mail ao responsável), ficha com abas (visão geral, plano, exercícios, evolução), plano terapêutico colaborativo, diário de sessão, biblioteca de exercícios com vídeos |
+| **Coordenador Clínico** | Indicadores da clínica, gráfico das últimas 8 semanas, cobertura de acompanhamento e equipe | **Relatórios** filtráveis por período e profissional, com versão para impressão (somente leitura e somente contagens) |
+| **Responsável legal** | Pensado para celular: exercícios de cada criança com vídeo e registro rápido da prática feita em casa | Ficha da criança com a evolução e o gráfico de atividade |
+| **Administrador de TI** | Situação das contas, 2FA pendente e convites — **nenhum dado clínico** | **Contas de usuário** (trocar perfil, desativar, reativar, reiniciar 2FA), acessos profissionais por convite e auditoria |
+
+Todos têm **Meu perfil** (nome, foto; CRFa e especialidade para o fonoaudiólogo), **Segurança** (2FA e troca de senha) e **Meus dados (LGPD)**.
 
 ---
 
 ## Funcionalidades
 
-### Núcleo clínico (v1)
-- Cadastro de crianças com Plano Terapêutico Fonoaudiológico (tipo de dificuldade, fonemas-alvo, metas)
-- Biblioteca de exercícios de estimulação da fala, categorizados por fonema e dificuldade
-- Plano terapêutico colaborativo entre fonoaudiólogos e demais profissionais
-- Diário de evolução da fala, com histórico estruturado
-- Painel do Coordenador Clínico
+### Núcleo clínico
+- Cadastro de crianças vinculadas a um ou mais fonoaudiólogos (responsável e colaboradores)
+- Plano terapêutico (tipo de dificuldade, fonemas-alvo, metas, status) com **um único plano ativo por criança** e discussão colaborativa por comentários
+- Biblioteca de exercícios por fonema e dificuldade, com **vídeos demonstrativos** privados
+- Diário de evolução com **origem registrada pelo servidor**: sessão (profissional) ou prática em casa (família), com acerto por exercício
+- Painéis e relatórios por perfil, com gráficos feitos apenas em HTML/CSS
+
+### Interface
+- Layout único com menu lateral por permissão, breadcrumbs e menu da conta
+- Componente único de notificações: toasts, erros de validação junto ao campo, confirmação em modal e botões com estado de carregamento
+- Responsivo (sem rolagem lateral no celular), ícones Bootstrap Icons, CSS próprio sem framework
 
 ### Segurança e conformidade
 - **Autenticação:** Laravel Fortify, hash de senhas com **Argon2id** (parâmetros explícitos e documentados), proteção contra força bruta (rate limiting)
-- **2FA (TOTP):** obrigatório para perfis profissionais (Fonoaudiólogo, Coordenador Clínico, Administrador de TI), com QR code e códigos de recuperação
+- **2FA (TOTP):** obrigatório para perfis profissionais, com QR code e códigos de recuperação; o administrador pode reiniciar o 2FA de quem perdeu o aparelho
+- **Controle de acesso em camadas:** middleware de perfil na rota + Policy em cada registro + escopo único de visibilidade das crianças; o Administrador de TI nunca acessa dado clínico
 - **Recuperação de senha:** token criptograficamente seguro, expiração em 60 minutos, uso único, com log de solicitação/sucesso/falha
 - **Criptografia em repouso:** campos clínicos sensíveis protegidos com **AES-256-CBC**
+- **Arquivos privados:** vídeos e fotos nunca ficam em pasta pública; só são entregues depois da autorização (no bucket, por link assinado que expira em 5 minutos)
 - **HTTPS obrigatório:** redirecionamento automático e reconhecimento correto de proxy reverso em produção
-- **Conformidade com a LGPD:** consentimento explícito e versionado no cadastro, consulta, exportação (JSON) e exclusão/anonimização dos dados pelo próprio titular (`/meus-dados`)
-- **Auditoria:** trilha de logs de segurança com **encadeamento de hash SHA-256** (detecção de adulteração), painel de análise restrito a perfis autorizados (`/auditoria`)
-- **DevSecOps:** pipeline de CI com varredura de segredos (TruffleHog), análise de vulnerabilidades em dependências (Trivy) e análise estática de código (Semgrep), bloqueando merges com falhas de severidade alta/crítica
+- **Conformidade com a LGPD:** consentimento explícito e versionado, consulta, exportação (.txt) e exclusão/anonimização dos dados pelo próprio titular (`/meus-dados`); sem consentimento ativo nenhuma área clínica é aberta
+- **Auditoria:** trilha com **encadeamento de hash SHA-256** (detecção de adulteração) cobrindo também as ações administrativas sobre contas (`/auditoria`)
+- **DevSecOps:** varredura de segredos (TruffleHog), vulnerabilidades em dependências (Trivy), análise estática (Semgrep) e, no pipeline avançado, DAST (OWASP ZAP), Bearer e SBOM
 
 ---
 
@@ -57,28 +80,29 @@ Crianças em acompanhamento de desenvolvimento da fala (atraso de fala, trocas f
 
 | Camada | Tecnologia |
 |---|---|
-| Backend | Laravel 13 (PHP 8.4), arquitetura MVC |
-| Autenticação | Laravel Fortify |
-| Frontend | Bootstrap (última versão) + jQuery |
+| Backend | Laravel 13 (PHP 8.4+), arquitetura MVC com Policies e Gates |
+| Autenticação | Laravel Fortify (Argon2id, 2FA TOTP) |
+| Frontend | Blade + CSS próprio + jQuery (um módulo por tela) + Bootstrap Icons |
 | Banco de dados | MySQL 9.0 |
+| Arquivos | Disco local (desenvolvimento) ou bucket compatível com S3 (produção) |
 | Build de assets | Vite |
-| CI/CD de segurança | GitHub Actions (TruffleHog, Trivy, Semgrep) |
-| Hospedagem | Railway |
+| CI/CD de segurança | GitHub Actions (TruffleHog, Trivy, Semgrep, ZAP, Bearer) |
+| Hospedagem | Laravel Cloud |
 
 ---
 
 ## Estrutura do projeto
 
-- `app/Actions/Fortify/` — criação de usuário e reset de senha (com registro de consentimento LGPD)
-- `app/Http/Controllers/` — `LgpdController`, `AuditoriaController`, `SecurityController`, entre outros
-- `app/Http/Middleware/` — `EnsureHttps`, `EnsureTwoFactorIsEnabled`, `LogTwoFactorOutcome`, `LogPasswordResetOutcome`
-- `app/Models/` — `Crianca`, `PlanoTerapeutico`, `Consentimento`, `AuditoriaLog`, entre outros
-- `database/migrations/` — mais de 15 migrations (entidades clínicas + segurança/LGPD)
-- `resources/views/auth/` — login, registro, 2FA, recuperação de senha
-- `resources/views/lgpd/` — painel "Meus Dados"
-- `resources/views/auditoria/` — painel de auditoria
-- `docs/` — documentação técnica de cada requisito de segurança, evidências e checklist
-- `.github/workflows/` — pipeline DevSecOps
+- `app/Http/Controllers/` — um controller por recurso (`CriancaController`, `PlanoTerapeuticoController`, `RegistroEvolucaoController`, `RelatorioController`, `UsuarioController`, `LgpdController`, `AuditoriaController`…)
+- `app/Policies/` — regras de acesso por registro (criança, plano, exercício, usuário)
+- `app/Http/Middleware/` — `EnsurePerfil`, `EnsureHttps`, `EnsureTwoFactorIsEnabled`, consentimento ativo, logs de 2FA e de recuperação de senha
+- `app/Support/` — `MenuLateral`, `Notificacoes`, `IndicadoresClinicos`, `ArquivosPrivados`, `FusoHorario`, `EventoAuditoria`
+- `app/Models/` — `Crianca`, `PlanoTerapeutico`, `Exercicio`, `RegistroEvolucao`, `Consentimento`, `AuditoriaLog`, entre outros
+- `resources/views/` — `components/layouts` (layout base), `painel/` (um painel por perfil), telas por recurso
+- `resources/js/` — um módulo jQuery por pasta, espelhando controllers e views
+- `tests/Feature/` — permissões, fluxos de cada perfil, notificações, layout, LGPD e auditoria
+- `docs/` — documentação técnica de cada requisito, evidências e checklist
+- `.github/workflows/` — pipelines DevSecOps
 
 ---
 
@@ -87,15 +111,29 @@ Crianças em acompanhamento de desenvolvimento da fala (atraso de fala, trocas f
 ```bash
 composer install
 npm install
+cp .env.example .env        # ajuste DB_* para o seu MySQL
 php artisan key:generate
 php artisan migrate
 npm run build
 php artisan serve
 ```
 
-Acesse em `http://127.0.0.1:8000`
+Acesse em `http://127.0.0.1:8000`.
 
-> Configure o `.env` com as credenciais do seu banco MySQL local e, opcionalmente, um provedor SMTP/API (ex: Resend) para o envio real de e-mails de recuperação de senha.
+**Dados de demonstração (opcional, só ambiente local):** defina `ECOA_SENHA_DEMO` no `.env` (entre aspas se tiver `#`) e rode `php artisan db:seed`. São criadas contas de cada perfil com crianças, planos e registros de exemplo.
+
+**Primeiro administrador em produção:** defina `ADMIN_INICIAL_EMAIL` e `ADMIN_INICIAL_SENHA` nas variáveis do ambiente e rode `php artisan db:seed --class=AdministradorInicialSeeder`.
+
+**Testes:** `php artisan test`
+
+> Para envio real de e-mails (convites e recuperação de senha), configure um provedor nas variáveis `MAIL_*` (ex.: Resend).
+
+### Em produção (Laravel Cloud)
+
+- Rode `php artisan migrate --force` a cada deploy.
+- O disco do servidor é apagado a cada deploy: ligue um **bucket** ao ambiente (ele preenche as variáveis `AWS_*`) e defina `ECOA_DISCO_ARQUIVOS=s3`, senão vídeos e fotos se perdem.
+- Ajuste o limite de upload do ambiente para comportar os vídeos (até 50 MB).
+- Nunca troque a `APP_KEY` (invalida 2FA e campos criptografados) nem o fuso da aplicação, que fica em UTC (quebra a cadeia de hash da auditoria).
 
 ---
 
@@ -103,11 +141,12 @@ Acesse em `http://127.0.0.1:8000`
 
 Toda a documentação detalhada de cada módulo de segurança está em [`docs/`](./docs):
 
-- [Requisito 1 — Autenticação e Gestão de Credenciais](<./docs/Requisito 1 — Autenticação e Gestão de Credenciais.md>)
-- [Requisito 2 — Recuperação de Senha](<./docs/Requisito 2 — Recuperação de Senha.md>)
-- [Requisito 3 — Criptografia e Comunicação Segura](<./docs/Requisito 3 — Criptografia e Comunicação Segura.md>)
-- [Requisito 4 — Conformidade com a LGPD](<./docs/Requisito 4 — Conformidade com a LGPD.md>)
-- [Requisito 5 — Auditoria e Logs](<[./docs/Requisito 5 — Auditoria e Logs.md](https://github.com/biondi06/projeto_politicas_seguranca/blob/main/docs/requisito-5-auditoria-e-logs.md)>)
+- [Requisito 1 — Autenticação e Gestão de Credenciais](./docs/requisito-1-autenticacao-gestao-credenciais.md)
+- [Requisito 2 — Recuperação de Senha](./docs/requisito-2-recuperacao-senha.md)
+- [Requisito 3 — Criptografia e Comunicação Segura](./docs/requisito-3-criptografia-comunicacao-segura.md)
+- [Requisito 4 — Conformidade com a LGPD](./docs/requisito-4-conformidade-com-a-lgpd.md)
+- [Requisito 5 — Auditoria e Logs](./docs/requisito-5-auditoria-e-logs.md)
+- [Controle de acesso e provisionamento de perfis](<./docs/Controle de acesso e provisionamento de perfis.md>)
 - [Checklist do projeto](./docs/CHECKLIST.md)
 
 ---

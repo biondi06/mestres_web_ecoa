@@ -24,13 +24,19 @@ return [
     // Por quantas horas um convite de acesso profissional continua válido.
     'convite_validade_horas' => (int) env('ECOA_CONVITE_VALIDADE_HORAS', 72),
 
-    // Primeiro administrador do sistema, criado por
-    // `php artisan db:seed --class=AdministradorInicialSeeder`.
-    // A senha NUNCA deve ser escrita no repositório: só em variável de ambiente.
+    // Disco dos arquivos enviados (vídeos da biblioteca e fotos de perfil).
+    // "local" em desenvolvimento; na nuvem use "s3" (bucket ligado ao projeto,
+    // que preenche as variáveis AWS_*), porque o disco do servidor é apagado a
+    // cada deploy. Ver App\Support\ArquivosPrivados.
+    'disco_arquivos' => env('ECOA_DISCO_ARQUIVOS', 'local'),
+
     // Senha das contas de DEMONSTRAÇÃO criadas por DadosDemonstracaoSeeder
     // (só ambiente local/testes). Fica no .env, nunca no código.
     'senha_demo' => env('ECOA_SENHA_DEMO'),
 
+    // Primeiro administrador do sistema, criado por
+    // `php artisan db:seed --class=AdministradorInicialSeeder`.
+    // A senha NUNCA deve ser escrita no repositório: só em variável de ambiente.
     'admin_inicial' => [
         'nome' => env('ADMIN_INICIAL_NOME', 'Administrador de TI'),
         'email' => env('ADMIN_INICIAL_EMAIL'),

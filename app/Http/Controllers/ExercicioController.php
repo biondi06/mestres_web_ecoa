@@ -6,7 +6,7 @@ use App\Models\Exercicio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
+use App\Support\ArquivosPrivados;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -91,7 +91,7 @@ class ExercicioController extends Controller
 
         // Apaga também os arquivos de vídeo, não só os registros.
         foreach ($exercicio->videos as $video) {
-            Storage::disk('local')->delete($video->arquivo_url);
+            ArquivosPrivados::apagar($video->arquivo_url);
         }
         $exercicio->delete();
 

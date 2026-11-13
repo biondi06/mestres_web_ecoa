@@ -10,6 +10,8 @@ use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PlanoExercicioController;
 use App\Http\Controllers\PlanoTerapeuticoController;
 use App\Http\Controllers\RegistroEvolucaoController;
+use App\Http\Controllers\RelatorioController;
+use App\Http\Controllers\UsuarioController;
 use App\Http\Middleware\EnsurePerfil;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuditoriaController;
@@ -80,6 +82,20 @@ Route::middleware(['auth', 'two_factor_required'])->group(function () {
 
         // Biblioteca completa: fonoaudiólogo e coordenação
         Route::get('/biblioteca', [ExercicioController::class, 'index'])->middleware($profissionais)->name('exercicios.index');
+
+        // Relatórios da clínica: só a coordenação (somente leitura).
+        Route::get('/relatorios', [RelatorioController::class, 'index'])
+            ->middleware(EnsurePerfil::para(Perfil::CoordenadorClinico))->name('relatorios.index');
+
+        // Contas de usuário: só o Administrador de TI (UserPolicy em cada ação).
+        Route::middleware(EnsurePerfil::para(Perfil::AdministradorTi))->prefix('/administracao/usuarios')->group(function () {
+            Route::get('/', [UsuarioController::class, 'index'])->name('usuarios.index');
+            Route::put('/{usuario}/perfil', [UsuarioController::class, 'alterarPerfil'])->name('usuarios.perfil');
+            Route::delete('/{usuario}', [UsuarioController::class, 'desativar'])->name('usuarios.desativar');
+            // withTrashed: a conta desativada precisa ser encontrada para ser reativada.
+            Route::post('/{usuario}/reativar', [UsuarioController::class, 'reativar'])->withTrashed()->name('usuarios.reativar');
+            Route::post('/{usuario}/reiniciar-2fa', [UsuarioController::class, 'reiniciarDoisFatores'])->name('usuarios.2fa');
+        });
 
         // Leitura clínica (cada perfil vê só o que a Policy permite)
         Route::middleware($clinicos)->group(function () {

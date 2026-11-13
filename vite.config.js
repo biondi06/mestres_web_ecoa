@@ -21,6 +21,8 @@ export default defineConfig({
                 'resources/js/crianca/ficha.js',
                 'resources/js/perfil/foto.js',
                 'resources/js/seguranca/dois-fatores.js',
+                'resources/js/relatorio/relatorio.js',
+                'resources/js/usuario/contas.js',
             ],
             refresh: true,
             fonts: [

@@ -57,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
         // Convites de acesso profissional: somente o administrador de TI.
         Gate::define('gerenciar-acessos', fn (User $usuario) => $usuario->perfil === Perfil::AdministradorTi->value);
 
+        // Relatórios da clínica (visão geral, somente leitura): coordenação.
+        Gate::define('ver-relatorios', fn (User $usuario) => $usuario->perfil === Perfil::CoordenadorClinico->value);
+
         // LGPD (arts. 11 e 14): dado de fala e desenvolvimento infantil é dado
         // sensível de saúde. Só os perfis que atuam no cuidado da criança podem
         // vê-lo. O Administrador de TI gerencia contas, mas NUNCA acessa dado

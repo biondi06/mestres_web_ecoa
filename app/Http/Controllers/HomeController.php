@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\Perfil;
 use App\Models\AuditoriaLog;
 use App\Models\ComentarioPlano;
+use App\Models\ConviteAcesso;
 use App\Models\Crianca;
 use App\Models\PlanoTerapeutico;
 use App\Models\RegistroEvolucao;
 use App\Models\User;
+use App\Support\IndicadoresClinicos;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -25,14 +27,84 @@ class HomeController extends Controller
     {
         $usuario = $request->user();
 
-        return match ($usuario->perfilEnum()) {
-            Perfil::Fonoaudiologo => $this->painelFonoaudiologo($usuario),
-            // Os demais perfis ganham painel próprio nas próximas etapas.
-            default => view('home', [
-                'usuario' => $usuario,
-                'ultimoConsentimento' => $usuario->consentimentos()->latest('aceito_em')->first(),
-            ]),
+        // Sem consentimento ativo, nenhum painel com dado clínico é montado
+        // (mesma regra do middleware consent_active, requisito 4.6): a pessoa
+        // vê a home simples, que explica como conceder o consentimento.
+        $temConsentimento = $usuario->consentimentos()->whereNull('revogado_em')->exists();
+
+        return match (true) {
+            ! $temConsentimento => $this->homeSemConsentimento($usuario),
+            $usuario->temPerfil(Perfil::Fonoaudiologo) => $this->painelFonoaudiologo($usuario),
+            $usuario->temPerfil(Perfil::CoordenadorClinico) => $this->painelCoordenador($usuario),
+            $usuario->temPerfil(Perfil::AdministradorTi) => $this->painelAdministrador($usuario),
+            $usuario->temPerfil(Perfil::ResponsavelLegal) => $this->painelResponsavel($usuario),
+            default => $this->homeSemConsentimento($usuario), // conta sem perfil válido
         };
+    }
+
+    private function homeSemConsentimento(User $usuario): View
+    {
+        return view('home', [
+            'usuario' => $usuario,
+            'ultimoConsentimento' => $usuario->consentimentos()->latest('aceito_em')->first(),
+        ]);
+    }
+
+    /** Coordenação: visão da clínica inteira, só leitura e só contagens. */
+    private function painelCoordenador(User $usuario): View
+    {
+        $porCrianca = IndicadoresClinicos::evolucaoPorCrianca(30);
+        $limite = now()->subDays(IndicadoresClinicos::DIAS_ACOMPANHAMENTO);
+
+        return view('painel.coordenador', [
+            'usuario' => $usuario,
+            'totais' => IndicadoresClinicos::totais(30),
+            'semanas' => IndicadoresClinicos::atividadeSemanal(null, 8),
+            'carga' => IndicadoresClinicos::cargaPorFonoaudiologo(30),
+            // Crianças com plano ativo e sem registro recente: onde a coordenação deve olhar.
+            'semAcompanhamento' => $porCrianca->filter(fn ($l) => $l['plano'] && ($l['ultimoRegistro'] === null || $l['ultimoRegistro']->lt($limite))),
+            'ultimasEvolucoes' => RegistroEvolucao::with(['crianca', 'relator'])->latest('data_registro')->latest('id')->limit(6)->get(),
+            'diasAcompanhamento' => IndicadoresClinicos::DIAS_ACOMPANHAMENTO,
+        ]);
+    }
+
+    /** Administração: só dados de ACESSO; nenhum número ou nome clínico. */
+    private function painelAdministrador(User $usuario): View
+    {
+        $profissionais = array_map(fn (Perfil $p) => $p->value, Perfil::profissionais());
+
+        return view('painel.administrador', [
+            'usuario' => $usuario,
+            'porPerfil' => User::query()->selectRaw('perfil, count(*) as total')->groupBy('perfil')->pluck('total', 'perfil'),
+            'desativadas' => User::onlyTrashed()->count(),
+            'semDoisFatores' => User::whereIn('perfil', $profissionais)->whereNull('two_factor_confirmed_at')->orderBy('name')->get(),
+            'convitesPendentes' => ConviteAcesso::whereNull('usado_em')->whereNull('revogado_em')->where('expira_em', '>', now())->count(),
+            'falhas24h' => AuditoriaLog::whereIn('evento', ['login_falha', '2fa_falha'])->where('created_at', '>=', now()->subDay())->count(),
+            // Só eventos de segurança e de contas (os clínicos ficam fora deste painel).
+            'eventos' => AuditoriaLog::whereIn('evento', ['login_falha', '2fa_falha', 'convite_criado', 'convite_usado', 'usuario_perfil_alterado', 'usuario_desativado', 'usuario_reativado', '2fa_reiniciado_admin'])
+                ->latest('id')->limit(8)->get(),
+        ]);
+    }
+
+    /**
+     * Responsável legal: pensado para o celular. Para cada criança, os
+     * exercícios do plano ativo (com vídeo) e o registro rápido do dia.
+     */
+    private function painelResponsavel(User $usuario): View
+    {
+        $inicioSemana = now()->startOfWeek()->toDateString();
+
+        $criancas = Crianca::visiveisPara($usuario)
+            ->with(['planos' => fn ($q) => $q->where('status', 'ativo')->with('atribuicoes.exercicio.videos', 'fonoaudiologoResponsavel.usuario')])
+            ->withCount(['evolucoes as praticas_semana' => fn ($q) => $q->where('origem', RegistroEvolucao::ORIGEM_CASA)->where('data_registro', '>=', $inicioSemana)])
+            ->orderBy('nome')
+            ->get()
+            ->each(function (Crianca $c) use ($usuario) {
+                // Já registrou a prática de hoje? (evita registro duplicado sem querer)
+                $c->registrouHoje = $c->evolucoes()->where('relator_id', $usuario->id)->whereDate('data_registro', today())->exists();
+            });
+
+        return view('painel.responsavel', ['usuario' => $usuario, 'criancas' => $criancas]);
     }
 
     private function painelFonoaudiologo(User $usuario): View

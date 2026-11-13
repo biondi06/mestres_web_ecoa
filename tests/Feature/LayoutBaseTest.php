@@ -35,12 +35,12 @@ class LayoutBaseTest extends TestCase
             $this->rotulos($this->profissional(Perfil::Fonoaudiologo))
         );
         $this->assertSame(
-            ['Painel', 'Pacientes', 'Biblioteca de exercícios', 'Auditoria e logs', 'Meu perfil', 'Meus dados (LGPD)', 'Segurança'],
+            ['Painel', 'Pacientes', 'Biblioteca de exercícios', 'Relatórios', 'Auditoria e logs', 'Meu perfil', 'Meus dados (LGPD)', 'Segurança'],
             $this->rotulos($this->profissional(Perfil::CoordenadorClinico))
         );
         // Administrador de TI: nenhum item clínico (LGPD).
         $this->assertSame(
-            ['Painel', 'Acessos profissionais', 'Auditoria e logs', 'Meu perfil', 'Meus dados (LGPD)', 'Segurança'],
+            ['Painel', 'Contas de usuário', 'Acessos profissionais', 'Auditoria e logs', 'Meu perfil', 'Meus dados (LGPD)', 'Segurança'],
             $this->rotulos($this->profissional(Perfil::AdministradorTi))
         );
         $this->assertSame(

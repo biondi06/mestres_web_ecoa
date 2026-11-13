@@ -3494,3 +3494,94 @@ input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid rgba(2
     position: static; z-index: auto; background: none;
     backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0;
 }
+
+/* =========================================================
+   DEMAIS PERFIS: coordenação (relatórios), administração
+   (contas) e responsável legal (painel da família)
+========================================================= */
+
+/* Gráfico semanal (barras empilhadas, só HTML/CSS) */
+.grafico-semanal { margin: 0; }
+.grafico-barras { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding-top: 18px; border-bottom: 1px solid var(--line); }
+.grafico-coluna { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; min-width: 0; }
+.grafico-pilha { width: 100%; max-width: 38px; display: flex; flex-direction: column; border-radius: 6px 6px 0 0; overflow: hidden; min-height: 0; }
+.grafico-pilha .sessao { background: var(--teal-700); }
+.grafico-pilha .casa { background: var(--amber); }
+.grafico-valor { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+.grafico-rotulo { position: absolute; bottom: -20px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.grafico-semanal figcaption { margin-top: 28px; font-size: 12px; color: var(--muted); }
+
+/* Números do painel */
+.numero-secundario { font-size: 18px; color: var(--amber); }
+.barra-progresso { display: block; height: 6px; border-radius: 999px; background: var(--paper-dim); margin-top: 10px; overflow: hidden; }
+.barra-progresso span { display: block; height: 100%; background: var(--teal-700); border-radius: 999px; }
+.meta-tabela { font-size: 12px; color: var(--muted); }
+.texto-alerta { color: var(--danger); }
+
+/* Contas de usuário */
+.acoes-conta { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.acoes-conta form { margin: 0; }
+.conta-desativada td { opacity: .65; }
+.linha-perfil td { background: var(--paper); border-radius: 10px; }
+.form-perfil { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
+
+/* Painel da família (responsável legal) — celular primeiro */
+.familia-crianca { padding-bottom: 14px; }
+.familia-cabecalho { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.familia-cabecalho h2 { margin: 0; font-size: 21px; }
+.familia-cabecalho p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.familia-cabecalho > div:nth-child(2) { flex: 1; min-width: 0; }
+.familia-semana { text-align: center; padding: 6px 12px; border-radius: 12px; background: rgba(198, 135, 58, .12); color: #6b4718; line-height: 1.15; }
+.familia-semana strong { display: block; font-family: 'Newsreader', Georgia, serif; font-size: 26px; }
+.familia-semana span { font-size: 11px; }
+.familia-titulo { display: flex; align-items: center; gap: 7px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 0 8px; }
+.familia-exercicios { display: grid; gap: 8px; }
+.familia-exercicio { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+.familia-exercicio[open] { padding-bottom: 14px; }
+.familia-exercicio summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    min-height: 52px; font-size: 15px; /* alvo de toque confortável (WCAG 2.5.5) */
+}
+.familia-exercicio summary::-webkit-details-marker { display: none; }
+.familia-exercicio summary strong { flex: 1; }
+.familia-tem-video { color: var(--teal-700); font-size: 18px; }
+.familia-seta { color: var(--muted); transition: transform .15s; }
+.familia-exercicio[open] .familia-seta { transform: rotate(180deg); }
+.familia-exercicio video { width: 100%; border-radius: 10px; margin-top: 10px; background: #000; max-height: 300px; }
+.familia-checklist { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.familia-checklist legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.familia-checklist .item { padding: 12px 14px; }
+.familia-checklist input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--teal-700); }
+.familia-checklist label { min-height: 32px; font-size: 14.5px; }
+.familia-salvar { width: 100%; padding: 14px; font-size: 15px; }
+.familia-feito { margin-bottom: 12px; }
+.familia-link {
+    display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+    color: var(--teal-700); font-weight: 600; font-size: 14px; text-decoration: none;
+}
+.familia-link .bi-chevron-right { margin-left: auto; }
+
+@media (max-width: 560px) {
+    .grafico-barras { gap: 4px; }
+    .grafico-rotulo { font-size: 9.5px; }
+    .acoes-conta { justify-content: flex-start; }
+}
+
+/* Impressão dos relatórios: só o conteúdo, sem menu, botões ou filtros. */
+@media print {
+    .app-header, .app-lateral, .app-trilha, .nao-imprimir, .toast-pilha, .app-pular { display: none !important; }
+    .app-body { background: #fff; }
+    .app-conteudo { padding: 0; max-width: none; }
+    .clinico-card, .clinico-numero { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    .grafico-pilha .sessao, .grafico-pilha .casa, .legenda { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: inherit; text-decoration: none; }
+}
+
+/* Checklist da família: nome do exercício em cima e "conseguiu certinho"
+   recuado embaixo (antes os dois rótulos ficavam lado a lado e quebravam
+   no meio no celular). */
+.familia-checklist .item { display: grid; gap: 6px; }
+.familia-checklist label { display: flex; align-items: center; gap: 10px; margin: 0; }
+.familia-checklist label:first-child { font-weight: 600; }
+.familia-checklist .correto { padding-left: 32px; font-size: 13.5px; color: var(--muted); }
+.familia-checklist .correto input[type=checkbox] { width: 18px; height: 18px; }

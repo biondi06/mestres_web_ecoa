@@ -10,6 +10,7 @@ use App\Models\Exercicio;
 use App\Models\ResponsavelLegal;
 use App\Models\User;
 use App\Support\EnvioDeConvite;
+use App\Support\IndicadoresClinicos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -153,6 +154,8 @@ class CriancaController extends Controller
                 ? Exercicio::whereNotIn('id', $planoAtual->atribuicoes->pluck('exercicio_id'))->orderBy('fonema')->orderBy('nome')->get()
                 : collect(),
             'ultimaEvolucao' => $crianca->evolucoes()->latest('data_registro')->latest('id')->first(),
+            // Relatório simples: sessões e práticas em casa por semana (só contagens).
+            'semanas' => IndicadoresClinicos::atividadeSemanal($crianca, 8),
         ]);
     }
 

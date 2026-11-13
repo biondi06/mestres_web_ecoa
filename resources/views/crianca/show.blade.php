@@ -86,6 +86,11 @@
                 </a>
             </div>
 
+            <section class="clinico-card">
+                <h2><span><i class="bi bi-bar-chart" aria-hidden="true"></i> Atividade nas últimas 8 semanas</span></h2>
+                @include('partials.grafico-semanal', ['semanas' => $semanas])
+            </section>
+
             <div class="clinico-grid">
                 <section class="clinico-card">
                     <h2><span><i class="bi bi-people" aria-hidden="true"></i> Equipe do caso</span></h2>

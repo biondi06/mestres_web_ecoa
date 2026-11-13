@@ -31,6 +31,11 @@ class EventoAuditoria
         'plano_criado'                    => 'Plano terapêutico criado',
         'plano_atualizado'                => 'Plano terapêutico atualizado',
         'evolucao_registrada'             => 'Registro no diário de evolução',
+        // Gestão de contas pelo Administrador de TI
+        'usuario_perfil_alterado'         => 'Perfil de acesso alterado',
+        'usuario_desativado'              => 'Conta desativada',
+        'usuario_reativado'               => 'Conta reativada',
+        '2fa_reiniciado_admin'            => '2FA reiniciado pelo administrador',
     ];
 
     public static function rotulo(string $evento): string
@@ -44,7 +49,7 @@ class EventoAuditoria
         return match (true) {
             in_array($evento, ['login_sucesso', 'lgpd_consentimento_concedido', 'convite_usado'], true) => 'success',
             str_contains($evento, 'falha') => 'danger',
-            in_array($evento, ['lgpd_consentimento_revogado', 'lgpd_exclusao', '2fa_reiniciado_segredo_invalido', 'convite_revogado'], true) => 'warning',
+            in_array($evento, ['lgpd_consentimento_revogado', 'lgpd_exclusao', '2fa_reiniciado_segredo_invalido', 'convite_revogado', 'usuario_perfil_alterado', 'usuario_desativado', '2fa_reiniciado_admin'], true) => 'warning',
             default => 'neutral',
         };
     }

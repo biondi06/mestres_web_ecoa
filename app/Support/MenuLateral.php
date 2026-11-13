@@ -44,11 +44,17 @@ class MenuLateral
                     $pode('viewAny', Exercicio::class)
                         ? self::item('Biblioteca de exercícios', 'exercicios.index', 'bi-collection-play', ['exercicios.*'])
                         : null,
+                    $pode('ver-relatorios')
+                        ? self::item('Relatórios', 'relatorios.index', 'bi-bar-chart-line', ['relatorios.*'])
+                        : null,
                 ]),
             ],
             [
                 'titulo' => 'Administração',
                 'itens' => array_filter([
+                    $pode('viewAny', User::class)
+                        ? self::item('Contas de usuário', 'usuarios.index', 'bi-people-fill', ['usuarios.*'])
+                        : null,
                     $pode('gerenciar-acessos')
                         ? self::item('Acessos profissionais', 'convites.index', 'bi-person-plus', ['convites.*'])
                         : null,

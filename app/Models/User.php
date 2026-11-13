@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
+use Laravel\Fortify\Fortify;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -89,6 +91,22 @@ class User extends Authenticatable
         return $this->foto_caminho
             ? route('perfil.foto', ['v' => substr(md5($this->foto_caminho), 0, 8)])
             : null;
+    }
+
+    /**
+     * Link otpauth:// usado no QR code e no botão "Abrir no app autenticador".
+     *
+     * Substitui o do Fortify só para trocar o emissor: o Fortify usa APP_NAME,
+     * que pode ser "Laravel" no ambiente. A família precisa reconhecer a conta
+     * no app como "Ecoa". O segredo e o algoritmo continuam os do Fortify.
+     */
+    public function twoFactorQrCodeUrl()
+    {
+        return app(TwoFactorAuthenticationProvider::class)->qrCodeUrl(
+            config('ecoa.nome_no_autenticador', 'Ecoa'),
+            $this->email,
+            Fortify::currentEncrypter()->decrypt($this->two_factor_secret)
+        );
     }
 
     public function temPerfil(Perfil $perfil): bool

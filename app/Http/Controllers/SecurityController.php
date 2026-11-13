@@ -3,11 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditoriaLog;
+use App\Support\Dispositivo;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
+use Laravel\Fortify\Fortify;
 
 /**
  * Painel de segurança da conta (requisitos 1.5 e 1.6 — 2FA).
+ *
+ * A ATIVAÇÃO do 2FA foi pensada para quem está no próprio celular (caso
+ * comum da família): não dá para escanear um QR code exibido na mesma tela.
+ * Por isso, além do QR code, a tela oferece o link otpauth:// ("Abrir no app
+ * autenticador") e a chave de configuração em texto. As ações em si
+ * (ativar, confirmar, desativar, gerar códigos) continuam sendo as rotas do
+ * Laravel Fortify. Ver docs/usabilidade-e-acessibilidade.md.
  */
 class SecurityController extends Controller
 {
@@ -43,6 +52,53 @@ class SecurityController extends Controller
             }
         }
 
-        return view('security', ['user' => $user]);
+        $estado = match (true) {
+            ! $user->two_factor_secret => 'desativada',
+            ! $user->two_factor_confirmed_at => 'pendente',
+            default => 'ativada',
+        };
+
+        // Durante a configuração a página mostra o SEGREDO (chave, QR code e
+        // link otpauth://). A rota /seguranca fica atrás do middleware
+        // "password.confirm" (routes/web.php), a mesma proteção que o Fortify
+        // usa nas rotas que entregam esse segredo: uma sessão esquecida aberta
+        // não revela a chave sem a senha.
+        $configuracao = null;
+        if ($estado === 'pendente') {
+            $chave = Fortify::currentEncrypter()->decrypt($user->two_factor_secret);
+            $configuracao = [
+                'chave' => $chave,
+                // Em grupos de 4 só para leitura; o botão "copiar" copia sem espaços.
+                'chave_formatada' => trim(chunk_split($chave, 4, ' ')),
+                'url' => $user->twoFactorQrCodeUrl(),
+                // SVG gerado pelo Fortify (bacon/bacon-qr-code), embutido como
+                // imagem: nada é inserido no HTML sem escape.
+                'qr' => 'data:image/svg+xml;base64,'.base64_encode($user->twoFactorQrCodeSvg()),
+                'conta' => $user->email,
+                'emissor' => config('ecoa.nome_no_autenticador', 'Ecoa'),
+            ];
+        }
+
+        // Códigos de recuperação aparecem sozinhos logo depois de ativar (ou de
+        // gerar novos): é o momento em que a pessoa precisa guardá-los.
+        $codigosNovos = $estado === 'ativada'
+            && in_array(session('status'), ['two-factor-authentication-confirmed', 'recovery-codes-generated'], true)
+            ? $user->recoveryCodes()
+            : null;
+
+        return response()
+            ->view('security', [
+                'user' => $user,
+                'estado' => $estado,
+                'celular' => Dispositivo::daRequisicao($request),
+                'configuracao' => $configuracao,
+                'codigosNovos' => $codigosNovos,
+                'acabouDeAtivar' => session('status') === 'two-factor-authentication-confirmed',
+                'obrigatorio' => in_array($user->perfil, ['fonoaudiologo', 'coordenador_clinico', 'administrador_ti'], true),
+            ])
+            // A página pode conter o segredo do 2FA ou os códigos de
+            // recuperação: o navegador não deve guardá-la em cache (nem o
+            // botão "voltar" de um computador compartilhado).
+            ->header('Cache-Control', 'no-store, private');
     }
 }

@@ -1422,6 +1422,14 @@ footer {
     margin-bottom: 16px;
 }
 
+/* Desafio do 2FA no login */
+button.auth-link { background: none; border: 0; padding: 8px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font: inherit; font-size: 13.5px; }
+.auth-rodape-link { text-align: center; margin-top: 14px; }
+.auth-instrucao { display: flex; gap: 10px; font-size: 14px; color: var(--ink); background: var(--paper); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+.auth-instrucao i { color: var(--teal-700); font-size: 18px; line-height: 1.3; }
+.auth-dica { display: block; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.auth-form-group input.auth-codigo { font-family: 'IBM Plex Mono', monospace; font-size: 24px; letter-spacing: .3em; text-align: center; padding: 12px; }
+
 .auth-form-group label {
     display: block;
     font-size: 13px;
@@ -3477,9 +3485,72 @@ a.clinico-numero:hover, a.clinico-numero:focus-visible { border-color: rgba(27, 
 .clinico-campo input[readonly] { background: var(--paper); color: var(--muted); cursor: default; }
 input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid rgba(22,35,31,.18); border-radius: 9px; font: inherit; font-size: 14px; }
 
-/* Segurança */
-.seguranca-passos { margin: 0 0 12px; padding-left: 20px; font-size: 13.5px; color: #33423c; line-height: 1.7; }
-.seguranca-qr { display: grid; place-items: center; min-height: 190px; padding: 12px; background: var(--white); border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); }
+/* Segurança — verificação em duas etapas (docs/usabilidade-e-acessibilidade.md) */
+.seguranca-grid { grid-template-columns: 3fr 2fr; align-items: start; }
+.seguranca-texto { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+.seguranca-texto strong { color: var(--ink); }
+.seguranca-nota { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.seguranca-nota i { color: var(--teal-700); }
+.seguranca-btn-principal { padding: 12px 20px; font-size: 15px; min-height: 48px; }
+.seguranca-etapas { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
+.seguranca-etapas li { display: flex; align-items: center; gap: 12px; }
+.seguranca-etapas strong { display: block; font-size: 14px; }
+.seguranca-etapas small { display: block; font-size: 12.5px; color: var(--muted); }
+.seguranca-etapa-num {
+    flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--teal-700); color: var(--white); font-family: 'IBM Plex Sans', sans-serif; font-size: 13.5px; font-weight: 700;
+}
+.seguranca-passo { padding: 18px 0; border-top: 1px solid var(--line); }
+.seguranca-passo:first-child { border-top: 0; padding-top: 0; }
+.seguranca-passo h3 {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 10px;
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 15.5px; font-weight: 600; letter-spacing: 0;
+}
+.seguranca-passo p { font-size: 14px; margin: 0 0 10px; }
+.seguranca-apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.seguranca-apps li {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 12px; background: var(--paper); border-radius: 10px; font-size: 14px;
+}
+.seguranca-apps a { color: var(--teal-700); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; padding: 4px 2px; }
+.seguranca-modo { margin-bottom: 12px; }
+.seguranca-qr { display: grid; place-items: center; min-height: 190px; padding: 12px; background: var(--white); border: 1px dashed rgba(22,35,31,.2); border-radius: 12px; font-size: 13px; color: var(--muted); }
+.seguranca-qr img { width: 192px; height: 192px; image-rendering: pixelated; }
+.seguranca-alternativa { margin: 0 0 12px; }
+.seguranca-alternativa summary { cursor: pointer; color: var(--teal-700); font-size: 13.5px; font-weight: 600; padding: 6px 0; }
+.seguranca-alternativa .seguranca-qr { margin-top: 8px; }
+.seguranca-chave-bloco { background: var(--paper); border-radius: 12px; padding: 14px 16px; margin-top: 4px; }
+.seguranca-chave-titulo { font-weight: 600; font-size: 14px; margin: 0 !important; }
+.seguranca-chave-dados { margin: 10px 0 0; display: grid; gap: 8px; font-size: 13.5px; }
+.seguranca-chave-dados > div { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: baseline; }
+.seguranca-chave-dados dt { color: var(--muted); font-weight: 500; }
+.seguranca-chave-dados dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; word-break: break-all; }
+.seguranca-chave {
+    font-family: 'IBM Plex Mono', monospace; font-size: 15px; letter-spacing: .04em; color: var(--ink);
+    background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; user-select: all;
+}
+.seguranca-codigo-input {
+    font-family: 'IBM Plex Mono', monospace !important; font-size: 22px !important; letter-spacing: .3em;
+    max-width: 220px; text-align: center;
+}
+.seguranca-recomecar { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.seguranca-desativar { margin-top: 16px; }
+.seguranca-codigos-existentes { margin-top: 14px; }
+.seguranca-alerta {
+    display: flex; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border-radius: 12px;
+    background: var(--aviso-fundo); border-left: 4px solid var(--aviso-borda); color: #5c3b12; font-size: 14px;
+}
+.seguranca-alerta i { font-size: 20px; line-height: 1.2; color: #8a5a24; }
+.seguranca-alerta strong { display: block; color: #4a2f0e; }
+.seguranca-recuperacao { border: 2px solid var(--amber-light); }
+.seguranca-acoes-codigos { margin-top: 12px; }
+.seguranca-continuar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line);
+}
+.seguranca-check { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.seguranca-check input { width: 20px; height: 20px; accent-color: var(--teal-700); }
+#continuarAposCodigos[aria-disabled="true"] { opacity: .55; }
 .seguranca-codigos {
     list-style: none; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
     background: var(--paper); border-radius: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 13px;
@@ -3494,6 +3565,12 @@ input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid rgba(2
     .ficha-cabecalho .clinico-acoes { width: 100%; }
     .ficha-cabecalho .clinico-acoes .clinico-btn { flex: 1; }
     .seguranca-codigos { grid-template-columns: 1fr; }
+    .seguranca-btn-principal { width: 100%; }
+    .seguranca-continuar .clinico-btn { width: 100%; }
+    .seguranca-codigo-input { max-width: none; }
+}
+@media (max-width: 960px) {
+    .seguranca-grid { grid-template-columns: 1fr; }
 }
 
 /* A landing page estiliza o elemento <header> em geral (barra fixa escura).

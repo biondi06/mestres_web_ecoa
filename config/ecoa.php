@@ -35,6 +35,12 @@ return [
     // Interruptor geral: "false" desliga o envio sem precisar de deploy.
     'lembrete_semanal' => (bool) env('ECOA_LEMBRETE_SEMANAL', true),
 
+    // Nome com que a conta aparece no aplicativo autenticador (Google
+    // Authenticator, Microsoft Authenticator) ao ativar o 2FA. Fica separado
+    // de APP_NAME para a família ver "Ecoa" no app mesmo que o ambiente use
+    // outro nome interno.
+    'nome_no_autenticador' => env('ECOA_NOME_NO_AUTENTICADOR', 'Ecoa'),
+
     // Senha das contas de DEMONSTRAÇÃO criadas por DadosDemonstracaoSeeder
     // (só ambiente local/testes). Fica no .env, nunca no código.
     'senha_demo' => env('ECOA_SENHA_DEMO'),

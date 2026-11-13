@@ -74,4 +74,21 @@ class ArquivosPrivadosTest extends TestCase
         // Administrador de TI não vê conteúdo clínico: nem chega a receber o link.
         $this->actingAs($this->profissional(Perfil::AdministradorTi))->get(route('videos.show', $video))->assertForbidden();
     }
+
+    public function test_caminho_adulterado_no_banco_nao_e_entregue_nem_apagado(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('segredo.txt', 'nao pode sair');
+
+        [$fono, $video] = $this->enviarVideo();
+        // Simula alguém alterando o caminho direto no banco (path traversal).
+        $video->forceFill(['arquivo_url' => 'videos/exercicios/../../segredo.txt'])->save();
+
+        $this->actingAs($fono)->get(route('videos.show', $video))->assertNotFound();
+        $this->actingAs($fono)->delete(route('videos.destroy', $video));
+
+        Storage::disk('local')->assertExists('segredo.txt');
+        $this->assertNull(\App\Support\ArquivosPrivados::caminhoValido('../.env'));
+        $this->assertSame('fotos-perfil/Ab12.png', \App\Support\ArquivosPrivados::caminhoValido('fotos-perfil/Ab12.png'));
+    }
 }

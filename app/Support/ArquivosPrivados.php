@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ArquivosPrivados
 {
+    /** Pastas onde o sistema grava arquivos. Nada fora delas é lido ou apagado. */
+    private const PASTAS = ['videos/exercicios', 'fotos-perfil'];
+
     public static function disco(): Filesystem
     {
         return Storage::disk(self::nomeDoDisco());
@@ -40,9 +43,28 @@ class ArquivosPrivados
 
     public static function apagar(?string $caminho): void
     {
-        if ($caminho) {
-            self::disco()->delete($caminho);
+        $seguro = self::caminhoValido($caminho);
+        if ($seguro !== null) {
+            self::disco()->delete($seguro);
         }
+    }
+
+    /**
+     * Aceita só caminhos no formato que guardar() produz:
+     * "pasta-conhecida/nome-aleatorio.extensao".
+     *
+     * Defesa em profundidade: o caminho vem do banco, mas se um valor fosse
+     * adulterado (ex.: "../../.env"), nenhum arquivo fora das pastas do
+     * sistema seria entregue ou apagado (path traversal, CWE-22). Devolve o
+     * trecho validado pela expressão regular, não o texto original.
+     */
+    public static function caminhoValido(?string $caminho): ?string
+    {
+        $pastas = implode('|', array_map(fn (string $p) => preg_quote($p, '#'), self::PASTAS));
+
+        return $caminho !== null && preg_match('#^(?:'.$pastas.')/[A-Za-z0-9]+\.[A-Za-z0-9]{1,5}$#', $caminho, $partes) === 1
+            ? $partes[0]
+            : null;
     }
 
     /**
@@ -59,13 +81,14 @@ class ArquivosPrivados
      */
     public static function responder(string $caminho, array $cabecalhos = []): Response
     {
+        $seguro = self::caminhoValido($caminho);
         $disco = self::disco();
-        abort_unless($disco->exists($caminho), 404);
+        abort_unless($seguro !== null && $disco->exists($seguro), 404);
 
         if (config('filesystems.disks.'.self::nomeDoDisco().'.driver') === 'local') {
-            return response()->file($disco->path($caminho), $cabecalhos + ['X-Content-Type-Options' => 'nosniff']);
+            return response()->file($disco->path($seguro), $cabecalhos + ['X-Content-Type-Options' => 'nosniff']);
         }
 
-        return redirect()->away($disco->temporaryUrl($caminho, now()->addMinutes(5)));
+        return redirect()->away($disco->temporaryUrl($seguro, now()->addMinutes(5)));
     }
 }

@@ -243,7 +243,7 @@ class RelatorioAnalitico
             ->selectRaw("sum(case when origem = ? then 1 else 0 end) as casa", [RegistroEvolucao::ORIGEM_CASA])
             ->groupBy('crianca_id')->get()->keyBy('crianca_id');
 
-        $exercicios = $this->exerciciosAgrupadosPor('registro_evolucaos.crianca_id');
+        $exercicios = $this->exerciciosPorCrianca();
         $criancas = Crianca::whereIn('id', $linhas->keys())->get(['id', 'nome'])->keyBy('id');
 
         return $linhas->map(fn ($l) => [
@@ -351,13 +351,19 @@ class RelatorioAnalitico
         return DB::table('crianca_fonoaudiologo')->where('fonoaudiologo_id', $fonoaudiologoId)->pluck('crianca_id');
     }
 
-    private function exerciciosAgrupadosPor(string $coluna): Collection
+    /**
+     * Exercícios feitos e corretos por criança, numa consulta só.
+     * A coluna fica fixa no código: nada variável é colado dentro do SQL
+     * (antes ela vinha por parâmetro, o que a análise do Bearer, com razão,
+     * aponta como padrão de risco de injeção de SQL).
+     */
+    private function exerciciosPorCrianca(): Collection
     {
         return RegistroExercicioRealizado::query()
             ->join('registro_evolucaos', 'registro_evolucaos.id', '=', 'registro_exercicio_realizados.registro_evolucao_id')
             ->whereIn('registro_evolucao_id', $this->registros()->select('id'))
-            ->groupBy($coluna)
-            ->selectRaw("$coluna as chave, count(*) as feitos, sum(case when realizado_corretamente then 1 else 0 end) as corretos")
+            ->groupBy('registro_evolucaos.crianca_id')
+            ->selectRaw('registro_evolucaos.crianca_id as chave, count(*) as feitos, sum(case when realizado_corretamente then 1 else 0 end) as corretos')
             ->get()->keyBy('chave');
     }
 

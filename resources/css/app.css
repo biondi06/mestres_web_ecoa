@@ -4000,6 +4000,17 @@ input[type=password]:focus-visible, .auth-form-group input:not([type=checkbox]):
     .clinico-tabela td.celula-titulo a { display: inline-block; padding: 4px 0; }
 }
 
+/* Grupos de campos (fieldset + legend: o leitor de tela anuncia o grupo) */
+.clinico-grupo { border: 0; margin: 0; padding: 0; display: grid; gap: 16px; min-width: 0; }
+.clinico-grupo + .clinico-grupo { border-top: 1px solid var(--line); padding-top: 18px; }
+.clinico-grupo legend {
+    display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 12px; float: left; width: 100%;
+    font-family: 'Newsreader', Georgia, serif; font-size: 17px; font-weight: 600; color: var(--ink);
+}
+.clinico-grupo legend + * { clear: both; }
+.clinico-grupo legend i { color: var(--teal-700); font-size: 16px; }
+.clinico-grupo-dica { margin: -6px 0 0; font-size: 13px; color: var(--muted); }
+
 /* Movimento reduzido: sem animações para quem pediu isso ao sistema */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

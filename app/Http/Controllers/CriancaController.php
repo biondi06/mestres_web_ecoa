@@ -72,7 +72,10 @@ class CriancaController extends Controller
         $dados = $request->validate($this->regrasDaCrianca() + [
             'responsavel_nome' => ['required', 'string', 'max:120'],
             'responsavel_email' => ['required', 'email', 'max:255'],
-            'responsavel_contato' => ['required', 'string', 'max:30'],
+            // Telefone brasileiro com DDD: 10 (fixo) ou 11 (celular) dígitos,
+            // com ou sem formatação. A máscara do formulário ajuda a digitar,
+            // mas quem garante o formato é esta regra.
+            'responsavel_contato' => ['required', 'string', 'max:30', 'regex:/^\D*(?:\d\D*){10,11}$/'],
         ], $this->mensagens());
 
         $fonoaudiologo = $request->user()->fonoaudiologo;
@@ -256,6 +259,7 @@ class CriancaController extends Controller
             'responsavel_email.required' => 'Informe o e-mail do responsável legal.',
             'responsavel_email.email' => 'Informe um e-mail válido.',
             'responsavel_contato.required' => 'Informe um telefone de contato do responsável.',
+            'responsavel_contato.regex' => 'Informe o telefone com DDD, por exemplo (11) 90000-0000.',
         ];
     }
 

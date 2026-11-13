@@ -115,4 +115,28 @@ class ListasFiltrosPaginacaoTest extends TestCase
 
         $this->actingAs($this->marina)->get(route('criancas.index'))->assertSee('Filtrar crianças');
     }
+
+    public function test_cadastro_exige_telefone_com_ddd_e_usa_mascara_no_campo(): void
+    {
+        $this->actingAs($this->marina);
+
+        $this->get(route('criancas.create'))
+            ->assertOk()
+            ->assertSee('data-mascara="telefone"', false)
+            ->assertSee('type="tel"', false)
+            ->assertSee('<legend>', false);
+
+        $dados = fn (string $telefone) => [
+            'nome' => 'Nova Criança', 'data_nascimento' => now()->subYears(4)->toDateString(),
+            'responsavel_nome' => 'Responsável', 'responsavel_email' => 'resp@exemplo.com', 'responsavel_contato' => $telefone,
+        ];
+
+        foreach (['1234', '(11) 9000', 'telefone', '(11) 90000-00000-1'] as $invalido) {
+            $this->from(route('criancas.create'))->post(route('criancas.store'), $dados($invalido))
+                ->assertSessionHasErrors(['responsavel_contato' => 'Informe o telefone com DDD, por exemplo (11) 90000-0000.']);
+        }
+
+        $this->post(route('criancas.store'), $dados('11987654321'))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('responsavel_legals', ['email' => 'resp@exemplo.com', 'contato' => '11987654321']);
+    }
 }

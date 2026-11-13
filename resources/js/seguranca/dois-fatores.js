@@ -71,12 +71,12 @@ $(function () {
         $config.find('[data-modo="celular"]').prop('hidden', false);
     }
 
-    /* ---------- Copiar a chave ---------- */
-    $(document).on('click', '[data-copiar]', async function () {
-        const $alvo = $($(this).data('copiar'));
-        const texto = $alvo.data('chave') || $alvo.text().trim();
+    /* ---------- Copiar a chave (sem os espaços de leitura) ---------- */
+    $(document).on('click', '[data-copiar-chave]', async function () {
+        const $alvo = $($(this).data('copiar-chave'));
+        const texto = $alvo.data('chave') || $alvo.text().replace(/\s/g, '');
         if (await copiar(String(texto))) {
-            notificar('sucesso', $(this).data('copiar-ok') || 'Copiado.');
+            notificar('sucesso', 'Chave copiada. Cole no aplicativo autenticador.');
         } else {
             notificar('aviso', 'Não foi possível copiar. Selecione o texto e copie manualmente.');
         }

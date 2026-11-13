@@ -3,6 +3,7 @@
  * Confirmações e carregamento de botões ficam em notificacoes/notificacoes.js.
  */
 import $ from 'jquery';
+import '../comum/mascaras.js';
 
 $(function () {
     // Botão "Copiar": <button data-copiar="#idDoElemento">

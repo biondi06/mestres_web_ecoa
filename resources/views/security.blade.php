@@ -170,7 +170,7 @@
                                     <dt>Chave</dt>
                                     <dd>
                                         <code class="seguranca-chave" id="chave2fa" data-chave="{{ $configuracao['chave'] }}">{{ $configuracao['chave_formatada'] }}</code>
-                                        <button type="button" class="clinico-btn secundario pequeno" data-copiar="#chave2fa" data-copiar-ok="Chave copiada.">
+                                        <button type="button" class="clinico-btn secundario pequeno" data-copiar-chave="#chave2fa">
                                             <i class="bi bi-clipboard" aria-hidden="true"></i> Copiar chave
                                         </button>
                                     </dd>

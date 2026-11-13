@@ -39,16 +39,16 @@ Este checklist tem como objetivo organizar os requisitos de segurança desenvolv
 
 | Requisito | Implementação | Status |
 |---|---|---|
-| 3.1 — TLS/HTTPS | Certificado gerenciado pelo Railway + trustProxies | Concluído |
+| 3.1 — TLS/HTTPS | Certificado gerenciado pela hospedagem (PaaS) + trustProxies | Concluído |
 | 3.2 — Bloqueio de conexão insegura | Middleware EnsureHttps | Concluído |
 | 3.3 — Evidência de tráfego cifrado | Cadeado HTTPS ativo | Concluído |
 | 3.4 — Dados criptografados em repouso | Cast "encrypted" em campos clínicos | Concluído |
 | 3.5 — Algoritmo adequado (AES) | AES-256-CBC nativo do Laravel | Concluído |
 | 3.6 — Chaves protegidas | APP_KEY só em variável de ambiente | Concluído |
-| 3.7 — Estratégia documentada | docs/Requisito 3 — Criptografia e Comunicação Segura.md | Concluído |
+| 3.7 — Estratégia documentada | `docs/requisito-3-criptografia-comunicacao-segura.md` | Concluído |
 | 3.8 — Justificativas técnicas | Documentação, seção 5 | Concluído |
 
-## 3. Funcionalidades verificadas
+## Funcionalidades verificadas (requisitos 1 e 2)
 
 ### Cadastro e login
 
@@ -108,9 +108,9 @@ Este checklist tem como objetivo organizar os requisitos de segurança desenvolv
 
 | Requisito | Implementação | Status |
 |---|---|---|
-| 4.1 — Listagem dos dados coletados | Documentado em docs/Requisito 4 | Concluído |
-| 4.2 — Associação dado × finalidade | Documentado em docs/Requisito 4 | Concluído |
-| 4.3 — Evidência de minimização | Documentado em docs/Requisito 4 | Concluído |
+| 4.1 — Listagem dos dados coletados | Documentado em `docs/requisito-4-conformidade-com-a-lgpd.md` | Concluído |
+| 4.2 — Associação dado × finalidade | Documentado em `docs/requisito-4-conformidade-com-a-lgpd.md` | Concluído |
+| 4.3 — Evidência de minimização | Documentado em `docs/requisito-4-conformidade-com-a-lgpd.md` | Concluído |
 | 4.4 — Registro de consentimento | Checkbox obrigatório + tabela consentimentos | Concluído |
 | 4.5 — Consentimento associado à finalidade | Campo finalidade | Concluído |
 | 4.6 — Revogação do consentimento | LgpdController@revogarConsentimento | Concluído |
@@ -130,6 +130,61 @@ Este checklist tem como objetivo organizar os requisitos de segurança desenvolv
 | 5.2 — Logs de falhas e 2FA | Evento Failed + middleware LogTwoFactorOutcome | Concluído |
 | 5.3 — Proteção contra alteração dos logs | Cadeia de hash SHA-256 | Concluído |
 | 5.4 — Exemplo de análise de logs | Tela /auditoria — falhas por IP | Concluído |
+
+---
+
+> As seções C1 a C3 são **complementares** aos requisitos do enunciado: documentam os módulos do sistema que vão além dos requisitos 1 a 5 e dão sustentação aos itens 6.6 a 6.12 (ativos, ameaças, contramedidas, testes e referências).
+
+## C1. Módulo Clínico e Perfis de Acesso
+
+Documentação: `docs/modulo-clinico-e-perfis.md`
+
+| Item | Implementação | Status |
+|---|---|---|
+| C1.1 — Perfis definidos num único lugar | Enum `Perfil` | Concluído |
+| C1.2 — Barreira por área | Middleware `EnsurePerfil` | Concluído |
+| C1.3 — Barreira de dado sensível | Gate `acessar-dados-clinicos` | Concluído |
+| C1.4 — Barreira por registro (anti-IDOR) | Escopo `Crianca::visiveisPara` + Policies | Concluído |
+| C1.5 — Administrador de TI sem dado clínico | Middleware + Gate + painel só de acesso | Concluído |
+| C1.6 — Plano colaborativo com papéis | `crianca_fonoaudiologo.papel` (responsável/colaborador) | Concluído |
+| C1.7 — Coordenação somente leitura | Nenhuma Policy de escrita | Concluído |
+| C1.8 — Família sem a discussão interna | `PlanoTerapeuticoPolicy::verComentarios` | Concluído |
+| C1.9 — Origem do registro definida no servidor | `RegistroEvolucaoController` | Concluído |
+| C1.10 — Histórico clínico não apagável | Policies `delete` negam | Concluído |
+| C1.11 — Relação com LGPD Art. 11 e 14 | Documento, seção 6 | Concluído |
+
+---
+
+## C2. Relatórios da Coordenação e Analítico
+
+Documentação: `docs/relatorios-e-analitico.md`
+
+| Item | Implementação | Status |
+|---|---|---|
+| C2.1 — Relatórios só da coordenação | Middleware + Gate `ver-relatorios` | Concluído |
+| C2.2 — Minimização (sem texto clínico) | `IndicadoresClinicos`, `RelatorioAnalitico` | Concluído |
+| C2.3 — Analítico com entrada validada | `RelatorioAnalitico::montar` (listas fechadas, 404) | Concluído |
+| C2.4 — Exportação CSV auditada | Evento `relatorio_exportado` | Concluído |
+| C2.5 — Proteção contra injeção de fórmula (CWE-1236) | `RelatorioController::celulaSegura` | Concluído |
+| C2.6 — Cores validadas para daltonismo | Contraste ≥ 3:1 e ΔE ≥ 45 nas simulações | Concluído |
+| C2.7 — Cor não é o único canal | Legenda em texto, dica e `aria-label` | Concluído |
+
+---
+
+## C3. Arquivos Privados e DevSecOps
+
+Documentação: `docs/arquivos-privados-e-devsecops.md`
+
+| Item | Implementação | Status |
+|---|---|---|
+| C3.1 — Arquivos fora da raiz pública | `storage/app/private` ou bucket privado | Concluído |
+| C3.2 — Autorização antes da entrega | Policies + `ArquivosPrivados::responder` | Concluído |
+| C3.3 — Link assinado de curta duração (bucket) | 5 minutos | Concluído |
+| C3.4 — Validação de upload | MIME, extensão, tamanho e dimensões | Concluído |
+| C3.5 — Proteção contra path traversal (CWE-22) | `ArquivosPrivados::caminhoValido` | Concluído |
+| C3.6 — Achado CWE-89 do Bearer corrigido | Coluna fixa no código (commit `2338cde`) | Concluído |
+| C3.7 — Falso positivo do Bearer documentado | `bearer.ignore` com justificativa, autor e data | Concluído |
+| C3.8 — Pipelines de segurança | TruffleHog, Trivy, Semgrep, ZAP, Bearer, SBOM | Concluído |
 
 ---
 
@@ -159,26 +214,42 @@ Entre as principais evidências estão:
 - `recuperacao_link_gerado.png` — link de recuperação gerado;
 - `recuperacao_sucesso.png` — redefinição de senha concluída;
 - `recuperacao_token_invalido.png` — tentativa com token inválido;
-- `recuperacao_logs.png` — registros em log da solicitação, do sucesso e da falha.
+- `recuperacao_logs.png` — registros em log da solicitação, do sucesso e da falha;
+- `criptografia_https_cadeado.png`, `criptografia_bloqueio_http.png`, `criptografia_dado_cifrado.png` — requisito 3.
+
+Para os blocos C1 a C3, a evidência principal são os **testes automatizados** citados em cada documento (`php artisan test`), executados a cada alteração.
 
 ---
 
 ## 7. Documentação
 
-A documentação detalhada de cada requisito está disponível nos arquivos:
+| Assunto | Arquivo |
+|---|---|
+| Requisito 1 — Autenticação e gestão de credenciais | `docs/requisito-1-autenticacao-gestao-credenciais.md` |
+| Requisito 2 — Recuperação de senha | `docs/requisito-2-recuperacao-senha.md` |
+| Requisito 3 — Criptografia e comunicação segura | `docs/requisito-3-criptografia-comunicacao-segura.md` |
+| Requisito 4 — Conformidade com a LGPD | `docs/requisito-4-conformidade-com-a-lgpd.md` |
+| Requisito 5 — Auditoria e logs | `docs/requisito-5-auditoria-e-logs.md` |
+| Provisionamento de perfis (convites) | `docs/Controle de acesso e provisionamento de perfis.md` |
+| Módulo clínico e perfis de acesso | `docs/modulo-clinico-e-perfis.md` |
+| Relatórios e analítico | `docs/relatorios-e-analitico.md` |
+| Arquivos privados e DevSecOps | `docs/arquivos-privados-e-devsecops.md` |
 
-```text
-docs/Requisito 1 — Autenticação e Gestão de Credenciais.md
-docs/Requisito 2 — Recuperação de Senha.md
-```
-
-Nelas estão descritos o funcionamento de cada módulo, as configurações utilizadas, as decisões técnicas e os resultados dos testes realizados.
+Cada documento descreve o funcionamento, as decisões técnicas e sua sustentação (LGPD, OWASP, NIST, ISO/IEC), as ameaças e contramedidas e os testes que comprovam as regras.
 
 ---
 
 ## 8. Situação atual
 
-**Requisito 1 — Autenticação e Gestão de Credenciais: CONCLUÍDO**
-**Requisito 2 — Recuperação de Senha: CONCLUÍDO**
+| Bloco | Situação |
+|---|---|
+| Requisito 1 — Autenticação e Gestão de Credenciais | Concluído |
+| Requisito 2 — Recuperação de Senha | Concluído |
+| Requisito 3 — Criptografia e Comunicação Segura | Concluído |
+| Requisito 4 — Conformidade com a LGPD | Concluído |
+| Requisito 5 — Auditoria e Logs | Concluído |
+| Módulo clínico e perfis | Concluído |
+| Relatórios e analítico | Concluído |
+| Arquivos privados e DevSecOps | Concluído |
 
-O código-fonte, a documentação e as evidências referentes aos requisitos estão organizados no repositório do projeto.
+O código-fonte, a documentação e as evidências estão organizados no repositório do projeto.

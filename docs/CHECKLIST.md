@@ -133,7 +133,7 @@ Este checklist tem como objetivo organizar os requisitos de segurança desenvolv
 
 ---
 
-> As seções C1 a C4 são **complementares** aos requisitos do enunciado: documentam os módulos do sistema que vão além dos requisitos 1 a 5 e dão sustentação aos itens 6.6 a 6.12 (ativos, ameaças, contramedidas, testes e referências).
+> As seções C1 a C5 são **complementares** aos requisitos do enunciado: documentam os módulos do sistema que vão além dos requisitos 1 a 5 e dão sustentação aos itens 6.6 a 6.12 (ativos, ameaças, contramedidas, testes e referências).
 
 ## C1. Módulo Clínico e Perfis de Acesso
 
@@ -207,6 +207,27 @@ Documentação: `docs/acompanhamento-e-adesao.md`
 
 ---
 
+## C5. Usabilidade, Acessibilidade e 2FA pelo Celular
+
+Documentação: `docs/usabilidade-e-acessibilidade.md`
+
+| Item | Implementação | Status |
+|---|---|---|
+| C5.1 — Ativação do 2FA pelo próprio celular (link `otpauth://`) | `SecurityController`, `App\Support\Dispositivo`, `security.blade.php` | Concluído |
+| C5.2 — Chave de configuração em texto com botão de copiar; QR code no computador | `security.blade.php`, `resources/js/seguranca/dois-fatores.js` | Concluído |
+| C5.3 — Passo a passo com apps recomendados | Tela de segurança (3 passos) | Concluído |
+| C5.4 — Código errado ou expirado com mensagem clara; só ativa com código válido | `resources/lang/en.json` + `ConfirmTwoFactorAuthentication` (Fortify) | Concluído |
+| C5.5 — Códigos de recuperação logo após ativar, com copiar, baixar e aviso | `SecurityController` (`$codigosNovos`) | Concluído |
+| C5.6 — Página com o segredo sem cache e atrás da confirmação de senha | `Cache-Control: no-store` + `password.confirm` | Concluído |
+| C5.7 — Todas as telas sem rolagem horizontal em 360 px | Camada de acessibilidade em `app.css` (medição automática) | Concluído |
+| C5.8 — Contraste AA (texto 4,5:1 e campos 3:1) | Tokens `--muted-light`, `--borda-campo` | Concluído |
+| C5.9 — Tabelas viram cartões no celular; paginação com total e números | `partials/paginacao.blade.php`, `data-rotulo` | Concluído |
+| C5.10 — Filtros nas listas sem furar a visibilidade | `CriancaController@index` (situação do plano) | Concluído |
+| C5.11 — Máscara de telefone e validação no servidor | `resources/js/comum/mascaras.js`, regra `regex` | Concluído |
+| C5.12 — Interface da família simplificada (alvos de 52 px, sem filtros) | `painel/responsavel.blade.php`, `crianca/index.blade.php` | Concluído |
+
+---
+
 ## 6. Evidências
 
 Os testes realizados durante o desenvolvimento foram registrados em imagens e estão organizados na pasta:
@@ -236,7 +257,7 @@ Entre as principais evidências estão:
 - `recuperacao_logs.png` — registros em log da solicitação, do sucesso e da falha;
 - `criptografia_https_cadeado.png`, `criptografia_bloqueio_http.png`, `criptografia_dado_cifrado.png` — requisito 3.
 
-Para os blocos C1 a C4, a evidência principal são os **testes automatizados** citados em cada documento (`php artisan test`), executados a cada alteração.
+Para os blocos C1 a C5, a evidência principal são os **testes automatizados** citados em cada documento (`php artisan test`), executados a cada alteração.
 
 ---
 
@@ -254,6 +275,7 @@ Para os blocos C1 a C4, a evidência principal são os **testes automatizados** 
 | Relatórios e analítico | `docs/relatorios-e-analitico.md` |
 | Arquivos privados e DevSecOps | `docs/arquivos-privados-e-devsecops.md` |
 | Acompanhamento do caso e adesão à prática em casa | `docs/acompanhamento-e-adesao.md` |
+| Usabilidade, acessibilidade e 2FA pelo celular | `docs/usabilidade-e-acessibilidade.md` |
 
 Cada documento descreve o funcionamento, as decisões técnicas e sua sustentação (LGPD, OWASP, NIST, ISO/IEC), as ameaças e contramedidas e os testes que comprovam as regras.
 
@@ -272,5 +294,6 @@ Cada documento descreve o funcionamento, as decisões técnicas e sua sustentaç
 | Relatórios e analítico | Concluído |
 | Arquivos privados e DevSecOps | Concluído |
 | Acompanhamento e adesão (alerta, metas, lembrete) | Concluído (lembrete depende de configuração na hospedagem) |
+| Usabilidade, acessibilidade e 2FA pelo celular | Concluído |
 
 O código-fonte, a documentação e as evidências estão organizados no repositório do projeto.

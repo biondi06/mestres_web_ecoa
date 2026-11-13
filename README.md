@@ -69,7 +69,7 @@ Todos têm **Meu perfil** (nome, foto; CRFa e especialidade para o fonoaudiólog
 
 ### Segurança e conformidade
 - **Autenticação:** Laravel Fortify, hash de senhas com **Argon2id** (parâmetros explícitos e documentados), proteção contra força bruta (rate limiting)
-- **2FA (TOTP):** obrigatório para perfis profissionais, com QR code e códigos de recuperação; o administrador pode reiniciar o 2FA de quem perdeu o aparelho
+- **2FA (TOTP):** obrigatório para perfis profissionais. Ativação pensada para o celular: botão "Abrir no app autenticador" (link `otpauth://`), QR code no computador e chave em texto para copiar; códigos de recuperação aparecem logo após ativar, com copiar e baixar. O administrador pode reiniciar o 2FA de quem perdeu o aparelho
 - **Controle de acesso em camadas:** middleware de perfil na rota + Policy em cada registro + escopo único de visibilidade das crianças; o Administrador de TI nunca acessa dado clínico
 - **Recuperação de senha:** token criptograficamente seguro, expiração em 60 minutos, uso único, com log de solicitação/sucesso/falha
 - **Criptografia em repouso:** campos clínicos sensíveis protegidos com **AES-256-CBC**
@@ -157,6 +157,7 @@ Toda a documentação detalhada de cada módulo de segurança está em [`docs/`]
 - [Relatórios da coordenação e analítico](./docs/relatorios-e-analitico.md)
 - [Arquivos privados e achados do Bearer (DevSecOps)](./docs/arquivos-privados-e-devsecops.md)
 - [Acompanhamento do caso e adesão à prática em casa](./docs/acompanhamento-e-adesao.md)
+- [Usabilidade, acessibilidade e 2FA pelo celular](./docs/usabilidade-e-acessibilidade.md)
 - [Checklist do projeto](./docs/CHECKLIST.md)
 
 ---

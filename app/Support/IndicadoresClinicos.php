@@ -119,16 +119,19 @@ class IndicadoresClinicos
 
     /**
      * Registros por semana (sessão x casa) nas últimas N semanas, para o
-     * gráfico de barras. Sem criança, soma a clínica toda.
+     * gráfico de barras. Sem criança, soma a clínica toda (ou só as crianças
+     * de $criancaIds, quando o relatório está filtrado por fonoaudiólogo).
      *
+     * @param  \Illuminate\Support\Collection<int, int>|null  $criancaIds
      * @return array<int, array{inicio: Carbon, sessoes: int, casa: int}>
      */
-    public static function atividadeSemanal(?Crianca $crianca = null, int $semanas = 8): array
+    public static function atividadeSemanal(?Crianca $crianca = null, int $semanas = 8, ?Collection $criancaIds = null): array
     {
         $inicio = now()->startOfWeek()->subWeeks($semanas - 1);
 
         $registros = RegistroEvolucao::query()
             ->when($crianca, fn ($q) => $q->where('crianca_id', $crianca->id))
+            ->when($criancaIds !== null, fn ($q) => $q->whereIn('crianca_id', $criancaIds))
             ->where('data_registro', '>=', $inicio->toDateString())
             ->get(['data_registro', 'origem']);
 

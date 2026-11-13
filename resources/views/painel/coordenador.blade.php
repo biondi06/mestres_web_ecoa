@@ -2,7 +2,7 @@
     Painel da coordenação clínica: visão da clínica inteira, SOMENTE LEITURA.
     Só contagens e datas (IndicadoresClinicos): nenhum texto clínico aparece aqui.
 --}}
-<x-layouts.app titulo="Painel">
+<x-layouts.app titulo="Painel" :js="['resources/js/relatorio/relatorio.js']">
 
     <div class="clinico-cabecalho">
         <div>
@@ -33,7 +33,7 @@
         <div class="clinico-coluna">
             <section class="clinico-card">
                 <h2><span><i class="bi bi-bar-chart" aria-hidden="true"></i> Atividade da clínica</span><small>últimas 8 semanas</small></h2>
-                @include('partials.grafico-semanal', ['semanas' => $semanas])
+                @include('partials.grafico-semanal', ['semanas' => $semanas, 'link' => fn ($s) => \App\Support\RelatorioAnalitico::url('semana', $s['inicio']->toDateString(), 30, null)])
             </section>
 
             <section class="clinico-card">
@@ -95,5 +95,7 @@
             </section>
         </div>
     </div>
+
+    @include('relatorio._gaveta')
 
 </x-layouts.app>

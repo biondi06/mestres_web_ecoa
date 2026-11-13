@@ -3585,3 +3585,147 @@ input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid rgba(2
 .familia-checklist label:first-child { font-weight: 600; }
 .familia-checklist .correto { padding-left: 32px; font-size: 13.5px; color: var(--muted); }
 .familia-checklist .correto input[type=checkbox] { width: 18px; height: 18px; }
+
+/* =========================================================
+   ANALÍTICO DOS RELATÓRIOS (drill-down da coordenação)
+========================================================= */
+
+/* Cores das séries dos gráficos: verde-azulado (sessão) e âmbar (casa),
+   da mesma família da marca, mas mais saturadas. Validadas para
+   daltonismo (protan/deutan/tritan), contraste >= 3:1 contra o fundo
+   branco e separação mesmo em visão normal (script de validação de paleta). */
+:root {
+    --serie-sessao: #008a7b;
+    --serie-casa: #a8661c;
+}
+.grafico-pilha { gap: 2px; background: transparent; border-radius: 4px 4px 0 0; }
+.grafico-pilha .sessao { background: var(--serie-sessao); }
+.grafico-pilha .casa { background: var(--serie-casa); }
+.grafico-pilha > span:first-child { border-radius: 4px 4px 0 0; }
+.legenda.sessao { background: var(--serie-sessao); }
+.legenda.casa { background: var(--serie-casa); }
+i.legenda { margin: 0 6px 0 0; }
+
+/* Dica ao passar o mouse ou focar uma barra */
+.grafico-coluna { color: inherit; text-decoration: none; }
+.grafico-dica {
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px);
+    z-index: 5; min-width: 168px; padding: 10px 12px; border-radius: 10px;
+    background: var(--teal-950); color: #fff; box-shadow: var(--shadow-md);
+    display: grid; gap: 3px; font-size: 12.5px; line-height: 1.35; text-align: left;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s, transform .12s;
+}
+.grafico-dica strong { font-size: 12.5px; margin-bottom: 2px; white-space: nowrap; }
+.grafico-dica span { display: flex; align-items: center; white-space: nowrap; }
+.grafico-dica b { margin-left: auto; padding-left: 14px; font-variant-numeric: tabular-nums; }
+.grafico-dica em { font-style: normal; color: rgba(255, 255, 255, .7); font-size: 11.5px; margin-top: 3px; white-space: nowrap; }
+.grafico-coluna:hover .grafico-dica, .grafico-coluna:focus-visible .grafico-dica { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+/* As barras das pontas abrem a dica para dentro, sem sair do cartão. */
+.grafico-coluna:nth-child(-n+2) .grafico-dica { left: 0; transform: translate(0, 4px); }
+.grafico-coluna:nth-child(-n+2):hover .grafico-dica, .grafico-coluna:nth-child(-n+2):focus-visible .grafico-dica { transform: translate(0, 0); }
+.grafico-coluna:nth-last-child(-n+2) .grafico-dica { left: auto; right: 0; transform: translate(0, 4px); }
+.grafico-coluna:nth-last-child(-n+2):hover .grafico-dica, .grafico-coluna:nth-last-child(-n+2):focus-visible .grafico-dica { transform: translate(0, 0); }
+
+/* Barras clicáveis: área de clique = coluna inteira (maior que a barra). */
+.grafico-semanal.clicavel .grafico-coluna { cursor: pointer; border-radius: 8px; }
+.grafico-semanal.clicavel .grafico-coluna:hover { background: rgba(0, 138, 123, .07); }
+.grafico-semanal.clicavel .grafico-coluna:focus-visible { outline: 2px solid var(--serie-sessao); outline-offset: 2px; }
+.grafico-semanal.clicavel .grafico-coluna:hover .grafico-pilha { filter: brightness(1.08); }
+.grafico-semanal.compacto .grafico-barras { height: 120px; }
+
+/* Indicador clicável do relatório */
+.clinico-numero-link { position: relative; color: inherit; text-decoration: none; transition: box-shadow .15s, transform .15s; }
+.clinico-numero-link:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.clinico-numero-link:focus-visible { outline: 2px solid var(--serie-sessao); outline-offset: 2px; }
+.clinico-numero-link span { display: flex; align-items: center; }
+.clinico-numero-seta { position: absolute; top: 14px; right: 14px; color: var(--muted); font-size: 14px; }
+
+/* Linhas que abrem o analítico */
+tr[data-linha-analitico] { cursor: pointer; }
+tr[data-linha-analitico]:hover td { background: rgba(0, 138, 123, .045); }
+.analitico-detalhar {
+    display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+    color: var(--muted) !important; text-decoration: none !important;
+}
+.analitico-detalhar:hover, tr[data-linha-analitico]:hover .analitico-detalhar { background: var(--paper-dim); color: var(--teal-700) !important; }
+
+/* Painel lateral (gaveta) */
+body.com-gaveta { overflow: hidden; }
+.gaveta-fundo { position: fixed; inset: 0; background: rgba(8, 37, 34, .38); z-index: 2000; }
+.gaveta {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 2001;
+    width: min(760px, 100vw); background: var(--paper); box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; outline: none;
+    transform: translateX(100%); transition: transform .2s ease;
+}
+.gaveta.aberta { transform: translateX(0); }
+.gaveta-barra {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    background: var(--white); border-bottom: 1px solid var(--line);
+}
+.gaveta-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.gaveta-acoes { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.gaveta-icone {
+    width: 36px; height: 36px; border-radius: 10px; border: 0; background: transparent; cursor: pointer;
+    display: inline-grid; place-items: center; color: var(--ink); font-size: 16px;
+}
+.gaveta-icone[hidden] { display: none; }
+.gaveta-icone:hover { background: var(--paper-dim); }
+.gaveta-icone:focus-visible { outline: 2px solid var(--serie-sessao); }
+.gaveta-corpo { flex: 1; overflow-y: auto; padding: 20px 22px 28px; overscroll-behavior: contain; }
+@media (prefers-reduced-motion: reduce) { .gaveta, .grafico-dica { transition: none; } }
+
+/* Conteúdo do analítico */
+.analitico-cabecalho { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+.analitico-cabecalho h2 { margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: 24px; line-height: 1.15; }
+.analitico-cabecalho h2:focus { outline: none; }
+.analitico-cabecalho p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.analitico-icone { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(0, 138, 123, .1); color: var(--teal-700); font-size: 20px; }
+.analitico-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.analitico-kpis > div { background: var(--white); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow-sm); min-width: 0; }
+.clinico-card .analitico-kpis > div { box-shadow: none; border: 1px solid var(--line); }
+.analitico-kpis dt { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.analitico-kpis dd { margin: 4px 0 0; font-family: 'Newsreader', Georgia, serif; font-size: 24px; font-weight: 600; color: var(--teal-900); font-variant-numeric: tabular-nums; }
+.analitico-bloco { background: var(--white); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow-sm); margin-bottom: 12px; min-width: 0; }
+.clinico-card .analitico-bloco { box-shadow: none; border: 1px solid var(--line); }
+.analitico-bloco h3 { margin: 0 0 12px; font-size: 14px; display: flex; align-items: baseline; gap: 8px; }
+.analitico-bloco h3 small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.analitico-duplo { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-bottom: 12px; }
+.analitico-duplo .analitico-bloco { margin-bottom: 0; }
+.analitico-tabela { font-size: 13px; }
+.analitico-tabela td, .analitico-tabela th { padding: 8px; }
+.analitico-origem { display: inline-flex; align-items: center; font-size: 12.5px; }
+.analitico-rodape { margin-top: 14px; }
+
+/* Barras horizontais de acerto (magnitude: um tom só) */
+.analitico-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.analitico-barras li { display: grid; grid-template-columns: minmax(0, 1fr) 84px; grid-template-areas: "nome valor" "trilho trilho"; gap: 4px 10px; align-items: baseline; }
+.analitico-barras-nome { grid-area: nome; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.analitico-barras-nome code { font-size: 11.5px; color: var(--muted); background: var(--paper-dim); padding: 1px 5px; border-radius: 5px; }
+.analitico-barras-valor { grid-area: valor; text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.analitico-barras-valor small { font-weight: 400; color: var(--muted); }
+.analitico-barras-trilho { grid-area: trilho; display: block; height: 8px; border-radius: 999px; background: var(--paper-dim); overflow: hidden; }
+.analitico-barras-trilho span { display: block; height: 100%; background: var(--serie-sessao); border-radius: 999px; }
+
+/* Esqueleto de carregamento */
+.analitico-carregando { display: grid; gap: 12px; }
+.esq { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--paper-dim) 25%, #f7f8f5 50%, var(--paper-dim) 75%); background-size: 200% 100%; animation: esq-brilho 1.1s infinite linear; }
+.esq-titulo { height: 26px; width: 55%; }
+.esq-linha { height: 14px; width: 80%; }
+.esq-grade { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.esq-bloco { height: 62px; }
+.esq-grafico { height: 190px; }
+@keyframes esq-brilho { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .esq { animation: none; } }
+
+@media (max-width: 760px) {
+    .esq-grade { grid-template-columns: repeat(3, 1fr); }
+    .analitico-kpis { grid-template-columns: repeat(3, 1fr); }
+    .analitico-duplo { grid-template-columns: 1fr; }
+    .gaveta-corpo { padding: 16px; }
+    .some-no-celular { display: none; }
+}
+@media print {
+    .gaveta, .gaveta-fundo, .analitico-detalhar, .clinico-numero-seta, .grafico-dica { display: none !important; }
+    .analitico-bloco { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+}

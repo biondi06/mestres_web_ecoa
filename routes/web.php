@@ -84,8 +84,12 @@ Route::middleware(['auth', 'two_factor_required'])->group(function () {
         Route::get('/biblioteca', [ExercicioController::class, 'index'])->middleware($profissionais)->name('exercicios.index');
 
         // Relatórios da clínica: só a coordenação (somente leitura).
-        Route::get('/relatorios', [RelatorioController::class, 'index'])
-            ->middleware(EnsurePerfil::para(Perfil::CoordenadorClinico))->name('relatorios.index');
+        Route::middleware(EnsurePerfil::para(Perfil::CoordenadorClinico))->group(function () {
+            Route::get('/relatorios', [RelatorioController::class, 'index'])->name('relatorios.index');
+            // Analítico (drill-down) de um ponto do relatório e sua exportação em CSV.
+            Route::get('/relatorios/analitico', [RelatorioController::class, 'analitico'])->name('relatorios.analitico');
+            Route::get('/relatorios/analitico/exportar', [RelatorioController::class, 'exportar'])->name('relatorios.analitico.exportar');
+        });
 
         // Contas de usuário: só o Administrador de TI (UserPolicy em cada ação).
         Route::middleware(EnsurePerfil::para(Perfil::AdministradorTi))->prefix('/administracao/usuarios')->group(function () {

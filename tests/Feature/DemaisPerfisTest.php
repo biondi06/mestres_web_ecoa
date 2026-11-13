@@ -213,7 +213,7 @@ class DemaisPerfisTest extends TestCase
     public function test_ficha_tem_o_grafico_de_atividade(): void
     {
         $this->actingAs($this->mae)->get(route('criancas.show', $this->lucas))
-            ->assertOk()->assertSee('Atividade nas últimas 8 semanas')->assertSee('Registros por semana');
+            ->assertOk()->assertSee('Atividade nas últimas 8 semanas')->assertSee('Registros por período');
     }
 
     // ---------------- auxiliares ----------------

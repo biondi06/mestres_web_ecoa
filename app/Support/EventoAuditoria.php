@@ -36,6 +36,8 @@ class EventoAuditoria
         'usuario_desativado'              => 'Conta desativada',
         'usuario_reativado'               => 'Conta reativada',
         '2fa_reiniciado_admin'            => '2FA reiniciado pelo administrador',
+        // Relatórios da coordenação
+        'relatorio_exportado'             => 'Relatório exportado (CSV)',
     ];
 
     public static function rotulo(string $evento): string

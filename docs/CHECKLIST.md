@@ -32,6 +32,7 @@ Este checklist tem como objetivo organizar os requisitos de segurança desenvolv
 | 2.5 — Falha correta para token expirado | Erro de validação exibido, senha não é alterada | Concluído |
 | 2.6 — Registro de solicitação em log | Listener do evento de envio registrado em `AppServiceProvider` | Concluído |
 | 2.7 — Registro de sucesso/falha do processo | Evento `PasswordReset` (sucesso) + middleware `LogPasswordResetOutcome` (falha) | Concluído |
+| Complemento — Resposta única, exista o e-mail ou não (anti-enumeração) | `PedidoDeRecuperacaoResponse` + envio após a resposta (`User::sendPasswordResetNotification`) | Concluído |
 
 ---
 
@@ -133,7 +134,7 @@ Este checklist tem como objetivo organizar os requisitos de segurança desenvolv
 
 ---
 
-> As seções C1 a C5 são **complementares** aos requisitos do enunciado: documentam os módulos do sistema que vão além dos requisitos 1 a 5 e dão sustentação aos itens 6.6 a 6.12 (ativos, ameaças, contramedidas, testes e referências).
+> As seções C1 a C6 são **complementares** aos requisitos do enunciado: documentam os módulos do sistema que vão além dos requisitos 1 a 5 e dão sustentação aos itens 6.6 a 6.12 (ativos, ameaças, contramedidas, testes e referências).
 
 ## C1. Módulo Clínico e Perfis de Acesso
 
@@ -228,6 +229,23 @@ Documentação: `docs/usabilidade-e-acessibilidade.md`
 
 ---
 
+## C6. Notificações do Fluxo de Autenticação
+
+Documentação: `docs/notificacoes-de-autenticacao.md`
+
+| Item | Implementação | Status |
+|---|---|---|
+| C6.1 — Boas-vindas com o primeiro nome (login e login com 2FA) | `App\Http\Responses\LoginResponse`, `TwoFactorLoginResponse` | Concluído |
+| C6.2 — Primeiro acesso orienta o próximo passo | `MensagensDeAcesso::aoEntrar` (pela trilha de auditoria) | Concluído |
+| C6.3 — 2FA ativado, senha alterada, logout | `Notificacoes`, `LogoutResponse` | Concluído |
+| C6.4 — Login inválido idêntico para e-mail existente e inexistente | `auth.failed` + teste de igualdade | Concluído |
+| C6.5 — Recuperação de senha sem revelar o cadastro | `PedidoDeRecuperacaoResponse`, `passwords.php` | Concluído |
+| C6.6 — Bloqueio com tempo restante, toast fixo | `LockoutResponse` + tratamento do 429 em `bootstrap/app.php` | Concluído |
+| C6.7 — Sessão expirada por inatividade avisada no login | `App\Support\SessaoExpirada` | Concluído |
+| C6.8 — Nenhuma mensagem com dado sensível ou detalhe técnico | Teste que varre os textos | Concluído |
+
+---
+
 ## 6. Evidências
 
 Os testes realizados durante o desenvolvimento foram registrados em imagens e estão organizados na pasta:
@@ -257,7 +275,7 @@ Entre as principais evidências estão:
 - `recuperacao_logs.png` — registros em log da solicitação, do sucesso e da falha;
 - `criptografia_https_cadeado.png`, `criptografia_bloqueio_http.png`, `criptografia_dado_cifrado.png` — requisito 3.
 
-Para os blocos C1 a C5, a evidência principal são os **testes automatizados** citados em cada documento (`php artisan test`), executados a cada alteração.
+Para os blocos C1 a C6, a evidência principal são os **testes automatizados** citados em cada documento (`php artisan test`), executados a cada alteração.
 
 ---
 
@@ -276,6 +294,7 @@ Para os blocos C1 a C5, a evidência principal são os **testes automatizados** 
 | Arquivos privados e DevSecOps | `docs/arquivos-privados-e-devsecops.md` |
 | Acompanhamento do caso e adesão à prática em casa | `docs/acompanhamento-e-adesao.md` |
 | Usabilidade, acessibilidade e 2FA pelo celular | `docs/usabilidade-e-acessibilidade.md` |
+| Notificações do fluxo de autenticação | `docs/notificacoes-de-autenticacao.md` |
 
 Cada documento descreve o funcionamento, as decisões técnicas e sua sustentação (LGPD, OWASP, NIST, ISO/IEC), as ameaças e contramedidas e os testes que comprovam as regras.
 
@@ -295,5 +314,6 @@ Cada documento descreve o funcionamento, as decisões técnicas e sua sustentaç
 | Arquivos privados e DevSecOps | Concluído |
 | Acompanhamento e adesão (alerta, metas, lembrete) | Concluído (lembrete depende de configuração na hospedagem) |
 | Usabilidade, acessibilidade e 2FA pelo celular | Concluído |
+| Notificações do fluxo de autenticação | Concluído |
 
 O código-fonte, a documentação e as evidências estão organizados no repositório do projeto.

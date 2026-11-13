@@ -97,7 +97,9 @@ Listener de log (AppServiceProvider)
 E-mail enviado ao usuário
 ```
 
-Independentemente de o e-mail informado existir ou não no sistema, a tela de retorno é a mesma — isso evita que a funcionalidade seja usada para descobrir quais e-mails estão cadastrados na aplicação.
+Independentemente de o e-mail informado existir ou não no sistema, a tela de retorno é a mesma: "Se o e-mail estiver cadastrado, você vai receber as instruções…". Isso evita que a funcionalidade seja usada para descobrir quais e-mails estão cadastrados na aplicação (enumeração de usuários).
+
+> **Correção (13/11/2026):** até esta data, o texto `passwords.user` ("Não encontramos nenhuma conta com esse endereço de e-mail.") e o aviso de "aguarde" para pedidos repetidos, que só ocorria com conta existente, ainda revelavam o cadastro. Agora as respostas do Fortify passam por `App\Http\Responses\PedidoDeRecuperacaoResponse`, com mensagem única, e o e-mail é enviado depois da resposta, para que o tempo de resposta também não denuncie a conta. Detalhes, testes e referências OWASP em `docs/notificacoes-de-autenticacao.md`.
 
 ---
 

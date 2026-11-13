@@ -158,6 +158,7 @@ Toda a documentação detalhada de cada módulo de segurança está em [`docs/`]
 - [Arquivos privados e achados do Bearer (DevSecOps)](./docs/arquivos-privados-e-devsecops.md)
 - [Acompanhamento do caso e adesão à prática em casa](./docs/acompanhamento-e-adesao.md)
 - [Usabilidade, acessibilidade e 2FA pelo celular](./docs/usabilidade-e-acessibilidade.md)
+- [Notificações do fluxo de autenticação (mensagens genéricas, OWASP)](./docs/notificacoes-de-autenticacao.md)
 - [Checklist do projeto](./docs/CHECKLIST.md)
 
 ---

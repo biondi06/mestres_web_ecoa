@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/js/app.js',
                 // Componente único de notificações (todos os layouts)
                 'resources/js/notificacoes/notificacoes.js',
+                // Layout base: dropdown da conta e menu lateral
+                'resources/js/layout/app.js',
                 // JS por módulo, espelhando controllers e views
                 'resources/js/clinico/comum.js',
                 'resources/js/registro-evolucao/formulario.js',

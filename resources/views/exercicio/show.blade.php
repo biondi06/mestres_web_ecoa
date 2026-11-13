@@ -2,11 +2,9 @@
     Exercício da biblioteca, com os vídeos de demonstração.
     Os vídeos são servidos pela rota videos.show (disco privado + Policy).
 --}}
-<x-layouts.clinico :titulo="$exercicio->nome" :js="['resources/js/arquivo-video/upload.js']">
+<x-layouts.app :titulo="$exercicio->nome" :js="['resources/js/arquivo-video/upload.js']"
+    :trilha="(auth()->user()->can('viewAny', App\Models\Exercicio::class) ? [['Biblioteca', route('exercicios.index')], [$exercicio->nome]] : [[$exercicio->nome]])">
 
-    @can('viewAny', App\Models\Exercicio::class)
-        <div class="clinico-trilha"><a href="{{ route('exercicios.index') }}">Biblioteca</a> › {{ $exercicio->nome }}</div>
-    @endcan
     <div class="clinico-cabecalho">
         <div>
             <h1>{{ $exercicio->nome }}</h1>
@@ -74,4 +72,4 @@
         </section>
     </div>
 
-</x-layouts.clinico>
+</x-layouts.app>

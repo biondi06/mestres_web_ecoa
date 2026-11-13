@@ -1,7 +1,6 @@
 {{-- Cadastro de criança pelo fonoaudiólogo, com convite ao responsável legal. --}}
-<x-layouts.clinico titulo="Cadastrar criança">
+<x-layouts.app titulo="Cadastrar criança" :trilha="[['Crianças', route('criancas.index')], ['Cadastrar criança']]">
 
-    <div class="clinico-trilha"><a href="{{ route('criancas.index') }}">Crianças</a> › Cadastrar</div>
     <div class="clinico-cabecalho">
         <div>
             <h1>Cadastrar criança</h1>
@@ -45,4 +44,4 @@
         </form>
     </section>
 
-</x-layouts.clinico>
+</x-layouts.app>

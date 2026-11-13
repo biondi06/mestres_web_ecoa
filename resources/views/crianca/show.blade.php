@@ -2,9 +2,8 @@
     Ficha da criança: planos, diário de evolução (histórico), equipe e responsável.
     Botões de escrita só aparecem se a Policy permitir (@can); o controller confere de novo.
 --}}
-<x-layouts.clinico :titulo="$crianca->nome">
+<x-layouts.app :titulo="$crianca->nome" :trilha="[['Crianças', route('criancas.index')], [$crianca->nome]]">
 
-    <div class="clinico-trilha"><a href="{{ route('criancas.index') }}">Crianças</a> › {{ $crianca->nome }}</div>
     <div class="clinico-cabecalho">
         <div>
             <h1>{{ $crianca->nome }}</h1>
@@ -17,7 +16,7 @@
                 <a href="{{ route('criancas.edit', $crianca) }}" class="clinico-btn secundario">Editar dados</a>
             @endcan
             @can('create', [App\Models\PlanoTerapeutico::class, $crianca])
-                <a href="{{ route('planos.create', $crianca) }}" class="clinico-btn ambar">+ Novo plano</a>
+                <a href="{{ route('planos.create', $crianca) }}" class="clinico-btn ambar"><i class="bi bi-journal-plus" aria-hidden="true"></i> Novo plano</a>
             @endcan
         </div>
     </div>
@@ -109,4 +108,4 @@
         </div>
     </div>
 
-</x-layouts.clinico>
+</x-layouts.app>

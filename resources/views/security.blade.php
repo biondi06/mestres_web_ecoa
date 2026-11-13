@@ -3,23 +3,7 @@
     1.6 (validação do 2FA após autenticação primária). CSS vem do
     app.css global (classes .internal-*).
 --}}
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Segurança da conta — Ecoa</title>
-    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js'])
-</head>
-<body class="internal-body">
-
-    <div class="internal-topbar">
-        <div class="container">
-            <a href="{{ route('home') }}">&larr; Ecoa</a>
-        </div>
-    </div>
+<x-layouts.app titulo="Segurança da conta" :trilha="[['Configurações de segurança']]">
 
     <div class="container">
         <div class="internal-panel">
@@ -101,7 +85,4 @@
         </div>
     </div>
 
-    <x-notificacoes />
-
-</body>
-</html>
+</x-layouts.app>

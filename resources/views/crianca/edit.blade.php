@@ -1,10 +1,6 @@
 {{-- Edição dos dados da criança (somente o fonoaudiólogo responsável pelo caso). --}}
-<x-layouts.clinico titulo="Editar criança">
+<x-layouts.app titulo="Editar criança" :trilha="[['Crianças', route('criancas.index')], [$crianca->nome, route('criancas.show', $crianca)], ['Editar']]">
 
-    <div class="clinico-trilha">
-        <a href="{{ route('criancas.index') }}">Crianças</a> ›
-        <a href="{{ route('criancas.show', $crianca) }}">{{ $crianca->nome }}</a> › Editar
-    </div>
     <div class="clinico-cabecalho"><div><h1>Editar dados da criança</h1></div></div>
 
     <section class="clinico-card" style="max-width:720px;">
@@ -21,4 +17,4 @@
         </form>
     </section>
 
-</x-layouts.clinico>
+</x-layouts.app>

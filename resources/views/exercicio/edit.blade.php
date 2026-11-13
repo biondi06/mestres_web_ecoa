@@ -1,10 +1,6 @@
 {{-- Edição de exercício da biblioteca. --}}
-<x-layouts.clinico titulo="Editar exercício">
+<x-layouts.app titulo="Editar exercício" :trilha="[['Biblioteca', route('exercicios.index')], [$exercicio->nome, route('exercicios.show', $exercicio)], ['Editar']]">
 
-    <div class="clinico-trilha">
-        <a href="{{ route('exercicios.index') }}">Biblioteca</a> ›
-        <a href="{{ route('exercicios.show', $exercicio) }}">{{ $exercicio->nome }}</a> › Editar
-    </div>
     <div class="clinico-cabecalho"><div><h1>Editar exercício</h1></div></div>
 
     <section class="clinico-card" style="max-width:760px;">
@@ -19,4 +15,4 @@
         </form>
     </section>
 
-</x-layouts.clinico>
+</x-layouts.app>

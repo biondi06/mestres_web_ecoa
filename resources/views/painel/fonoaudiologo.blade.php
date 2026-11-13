@@ -1,5 +1,5 @@
 {{-- Painel do fonoaudiólogo: só as crianças que ele atende (Crianca::visiveisPara). --}}
-<x-layouts.clinico titulo="Painel">
+<x-layouts.app titulo="Painel">
 
     <div class="clinico-cabecalho">
         <div>
@@ -8,7 +8,7 @@
         </div>
         <div class="clinico-acoes">
             <a href="{{ route('exercicios.index') }}" class="clinico-btn secundario">Biblioteca</a>
-            <a href="{{ route('criancas.create') }}" class="clinico-btn ambar">+ Cadastrar criança</a>
+            <a href="{{ route('criancas.create') }}" class="clinico-btn ambar"><i class="bi bi-person-plus" aria-hidden="true"></i> Cadastrar criança</a>
         </div>
     </div>
 
@@ -75,4 +75,4 @@
         </section>
     </div>
 
-</x-layouts.clinico>
+</x-layouts.app>

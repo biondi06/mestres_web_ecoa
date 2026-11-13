@@ -1,7 +1,6 @@
 {{-- Novo exercício na biblioteca. --}}
-<x-layouts.clinico titulo="Novo exercício">
+<x-layouts.app titulo="Novo exercício" :trilha="[['Biblioteca', route('exercicios.index')], ['Novo exercício']]">
 
-    <div class="clinico-trilha"><a href="{{ route('exercicios.index') }}">Biblioteca</a> › Novo exercício</div>
     <div class="clinico-cabecalho"><div><h1>Novo exercício</h1><p>Depois de salvar, você pode anexar um vídeo de demonstração.</p></div></div>
 
     <section class="clinico-card" style="max-width:760px;">
@@ -15,4 +14,4 @@
         </form>
     </section>
 
-</x-layouts.clinico>
+</x-layouts.app>

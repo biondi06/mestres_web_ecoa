@@ -7,135 +7,7 @@
     // ativo | revogado | pendente (nunca registrou consentimento)
     $estadoConsentimento = $consentimentoAtivo ? 'ativo' : ($ultimoConsentimento ? 'revogado' : 'pendente');
 @endphp
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel — Ecoa</title>
-
-    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-        rel="stylesheet">
-
-    {{-- CSS global do Ecoa (antes vivia inline em cada página; agora
-         compilado via Vite e compartilhado entre todas as telas). --}}
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js'])
-</head>
-<body>
-
-    {{-- ========================================================= HEADER ========================================================== --}}
-    <header>
-        <div class="container">
-            <div class="nav">
-
-                <a href="{{ route('landing') }}" class="wordmark" aria-label="Ecoa — Página inicial">
-                    <img src="{{ asset('img/ecoa-icone.png') }}" alt="Ecoa">
-                </a>
-
-                <div class="nav-right">
-
-                    <a href="{{ route('security.index') }}" class="security-link" title="Configurações de segurança">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="4" y="11" width="16" height="9" rx="2"></rect>
-                            <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
-                            <circle cx="12" cy="15" r="1"></circle>
-                        </svg>
-                        <span>Segurança</span>
-                    </a>
-
-                    <div class="account" id="accountMenu">
-                        <button type="button" class="account-button" id="accountButton" aria-expanded="false" aria-haspopup="true">
-                            <span class="account-avatar">{{ strtoupper(substr($usuario->name, 0, 1)) }}</span>
-                            <span class="account-info">
-                                <span class="account-name">{{ $usuario->name }}</span>
-                                <span class="account-role">{{ ucwords(str_replace('_', ' ', $usuario->perfil ?? 'Usuário')) }}</span>
-                            </span>
-                            <svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m6 9 6 6 6-6"></path>
-                            </svg>
-                        </button>
-
-                        <div class="account-dropdown" role="menu">
-                            <div class="dropdown-user">
-                                <span class="dropdown-avatar">{{ strtoupper(substr($usuario->name, 0, 1)) }}</span>
-                                <div>
-                                    <strong>{{ $usuario->name }}</strong>
-                                    <span>{{ $usuario->email }}</span>
-                                </div>
-                            </div>
-
-                            <a href="{{ route('security.index') }}" class="dropdown-link" role="menuitem">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 3 5 6v5c0 4.5 3 7.5 7 10 4-2.5 7-5.5 7-10V6l-7-3Z"></path>
-                                    <path d="m9 12 2 2 4-4"></path>
-                                </svg>
-                                Segurança da conta
-                            </a>
-
-                            <a href="{{ route('lgpd.meus-dados') }}" class="dropdown-link" role="menuitem">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="9"></circle>
-                                    <path d="M12 11v5"></path>
-                                    <path d="M12 8h.01"></path>
-                                </svg>
-                                Meus dados e privacidade
-                            </a>
-
-                            {{-- Ferramentas de administração: só aparecem para quem tem permissão --}}
-                            @canany(['gerenciar-acessos', 'ver-auditoria'])
-                                <div class="dropdown-divider"></div>
-
-                                @can('gerenciar-acessos')
-                                    <a href="{{ route('convites.index') }}" class="dropdown-link" role="menuitem">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                            <circle cx="9" cy="8" r="3"></circle>
-                                            <path d="M3.5 19a5.5 5.5 0 0 1 11 0"></path>
-                                            <path d="M19 8v6"></path>
-                                            <path d="M16 11h6"></path>
-                                        </svg>
-                                        Acessos profissionais
-                                    </a>
-                                @endcan
-
-                                @can('ver-auditoria')
-                                    <a href="{{ route('auditoria.index') }}" class="dropdown-link" role="menuitem">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
-                                            <path d="M14 2v6h6"></path>
-                                            <path d="M8 13h8"></path>
-                                            <path d="M8 17h5"></path>
-                                        </svg>
-                                        Auditoria e logs
-                                    </a>
-                                @endcan
-                            @endcanany
-
-                            <div class="dropdown-divider"></div>
-
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="dropdown-logout" role="menuitem">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                        <path d="m16 17 5-5-5-5"></path>
-                                        <path d="M21 12H9"></path>
-                                    </svg>
-                                    Sair da conta
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </header>
+<x-layouts.app titulo="Painel">
 
     {{-- ========================================================= HERO ========================================================== --}}
     <section class="hero">
@@ -204,7 +76,7 @@
     </section>
 
     {{-- ========================================================= DASHBOARD ========================================================== --}}
-    <main class="dashboard">
+    <div class="dashboard">
         <div class="container">
 
             <div class="section-heading">
@@ -542,53 +414,6 @@
             </section>
 
         </div>
-    </main>
+    </div>
 
-    {{-- ========================================================= FOOTER ========================================================== --}}
-    <footer>
-        <div class="container">
-            <div class="footer-row">
-                <div class="footer-brand">
-                    <img src="{{ asset('img/ecoa-icone.png') }}" alt="">
-                    <span>© {{ date('Y') }} Ecoa — Sistema de Acompanhamento Fonoaudiológico Infantil</span>
-                </div>
-                <div class="footer-links">
-                    <a href="{{ route('landing') }}">Início</a>
-                    <a href="{{ route('home') }}">Painel</a>
-                    <a href="{{ route('security.index') }}">Segurança</a>
-                    <a href="{{ route('lgpd.meus-dados') }}">Privacidade</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        const accountMenu = document.getElementById('accountMenu');
-        const accountButton = document.getElementById('accountButton');
-
-        accountButton.addEventListener('click', function (event) {
-            event.stopPropagation();
-            const isOpen = accountMenu.classList.toggle('open');
-            accountButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        });
-
-        document.addEventListener('click', function (event) {
-            if (!accountMenu.contains(event.target)) {
-                accountMenu.classList.remove('open');
-                accountButton.setAttribute('aria-expanded', 'false');
-            }
-        });
-
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                accountMenu.classList.remove('open');
-                accountButton.setAttribute('aria-expanded', 'false');
-                accountButton.focus();
-            }
-        });
-    </script>
-
-    <x-notificacoes />
-
-</body>
-</html>
+</x-layouts.app>

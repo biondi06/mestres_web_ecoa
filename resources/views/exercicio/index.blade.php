@@ -1,5 +1,5 @@
 {{-- Biblioteca de exercícios, filtrável por fonema, dificuldade e nome. --}}
-<x-layouts.clinico titulo="Biblioteca de exercícios" :js="['resources/js/exercicio/biblioteca.js']">
+<x-layouts.app titulo="Biblioteca de exercícios" :js="['resources/js/exercicio/biblioteca.js']" :trilha="[['Biblioteca de exercícios']]">
 
     <div class="clinico-cabecalho">
         <div>
@@ -7,7 +7,7 @@
             <p>Exercícios de estimulação da fala, reaproveitados entre os planos. Cadastre uma vez e atribua a quantas crianças precisar.</p>
         </div>
         @can('create', App\Models\Exercicio::class)
-            <a href="{{ route('exercicios.create') }}" class="clinico-btn ambar">+ Novo exercício</a>
+            <a href="{{ route('exercicios.create') }}" class="clinico-btn ambar"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo exercício</a>
         @endcan
     </div>
 
@@ -51,7 +51,7 @@
                     <p>{{ \Illuminate\Support\Str::limit($exercicio->instrucoes, 110) }}</p>
                     <div class="clinico-rodape-cartao">
                         <span class="internal-badge neutral">{{ $exercicio->dificuldadeRotulo() }}</span>
-                        @if ($exercicio->videos_count) <span>▶ {{ $exercicio->videos_count }} vídeo(s)</span> @endif
+                        @if ($exercicio->videos_count) <span><i class="bi bi-play-circle" aria-hidden="true"></i> {{ $exercicio->videos_count }} vídeo(s)</span> @endif
                         <span>usado em {{ $exercicio->atribuicoes_count }} plano(s)</span>
                     </div>
                 </a>
@@ -60,4 +60,4 @@
         <div class="clinico-paginacao">{{ $exercicios->links('partials.paginacao') }}</div>
     @endif
 
-</x-layouts.clinico>
+</x-layouts.app>

@@ -77,6 +77,15 @@ class User extends Authenticatable
         return Perfil::tryFrom((string) $this->perfil);
     }
 
+    /**
+     * Foto do perfil, se houver (implementada na tela "Meu perfil"). Sem
+     * foto, o layout mostra as iniciais do nome.
+     */
+    public function fotoUrl(): ?string
+    {
+        return null;
+    }
+
     public function temPerfil(Perfil $perfil): bool
     {
         return $this->perfilEnum() === $perfil;

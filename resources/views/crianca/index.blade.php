@@ -1,5 +1,5 @@
 {{-- Lista de crianças. O conteúdo já vem filtrado por Crianca::visiveisPara. --}}
-<x-layouts.clinico titulo="Crianças">
+<x-layouts.app titulo="Crianças" :trilha="[['Crianças']]">
 
     <div class="clinico-cabecalho">
         <div>
@@ -15,7 +15,7 @@
             </p>
         </div>
         @can('create', App\Models\Crianca::class)
-            <a href="{{ route('criancas.create') }}" class="clinico-btn ambar">+ Cadastrar criança</a>
+            <a href="{{ route('criancas.create') }}" class="clinico-btn ambar"><i class="bi bi-person-plus" aria-hidden="true"></i> Cadastrar criança</a>
         @endcan
     </div>
 
@@ -54,4 +54,4 @@
         @endif
     </section>
 
-</x-layouts.clinico>
+</x-layouts.app>

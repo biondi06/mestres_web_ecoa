@@ -5,40 +5,7 @@
     o convite por e-mail, e a pessoa cria a própria senha.
     CSS: classes .internal-*, .audit-filters e .lgpd-* do app.css.
 --}}
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acessos profissionais — Ecoa</title>
-    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js'])
-</head>
-<body class="internal-body">
-
-    <div class="internal-topbar">
-        <div class="container internal-topbar-row">
-            <nav class="internal-topbar-nav" aria-label="Administração">
-                <a href="{{ route('home') }}">&larr; Painel</a>
-                @can('gerenciar-acessos')
-                    <a href="{{ route('convites.index') }}" class="active">Acessos profissionais</a>
-                @endcan
-                @can('ver-auditoria')
-                    <a href="{{ route('auditoria.index') }}">Auditoria e logs</a>
-                @endcan
-            </nav>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="internal-topbar-logout">Sair</button>
-            </form>
-        </div>
-    </div>
+<x-layouts.app titulo="Acessos profissionais" :trilha="[['Administração'], ['Acessos profissionais']]">
 
     <div class="container">
         <div class="internal-panel wide">
@@ -159,7 +126,4 @@
         }
     </script>
 
-    <x-notificacoes />
-
-</body>
-</html>
+</x-layouts.app>

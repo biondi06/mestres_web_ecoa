@@ -3,12 +3,8 @@
     registro no diário de evolução e comentários entre fonoaudiólogos.
     Cada bloco de escrita aparece só se a Policy permitir.
 --}}
-<x-layouts.clinico titulo="Plano terapêutico" :js="['resources/js/registro-evolucao/formulario.js']">
+<x-layouts.app titulo="Plano terapêutico" :js="['resources/js/registro-evolucao/formulario.js']" :trilha="[['Crianças', route('criancas.index')], [$plano->crianca->nome, route('criancas.show', $plano->crianca)], ['Plano terapêutico']]">
 
-    <div class="clinico-trilha">
-        <a href="{{ route('criancas.index') }}">Crianças</a> ›
-        <a href="{{ route('criancas.show', $plano->crianca) }}">{{ $plano->crianca->nome }}</a> › Plano
-    </div>
     <div class="clinico-cabecalho">
         <div>
             <h1>{{ $plano->tipo_dificuldade }}</h1>
@@ -187,4 +183,4 @@
         </div>
     </div>
 
-</x-layouts.clinico>
+</x-layouts.app>

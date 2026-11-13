@@ -8,39 +8,9 @@
     $estado = $consentimentoAtivo ? 'ativo' : ($consentimentos->isNotEmpty() ? 'revogado' : 'pendente');
     $perfilTexto = ucwords(str_replace('_', ' ', $user->perfil ?? 'Não definido'));
 @endphp
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meus dados e privacidade — Ecoa</title>
-    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
+<x-layouts.app titulo="Meus dados" :trilha="[['Meus dados e privacidade']]">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['resources/css/app.css', 'resources/js/notificacoes/notificacoes.js'])
-</head>
-<body class="internal-body">
-
-    <div class="internal-topbar">
-        <div class="container internal-topbar-row">
-            @if ($estado === 'ativo')
-                <a href="{{ route('home') }}">&larr; Voltar ao painel</a>
-            @else
-                <span class="internal-brand">Ecoa</span>
-            @endif
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="internal-topbar-logout">Sair</button>
-            </form>
-        </div>
-    </div>
-
-    <main class="container lgpd-page">
+    <div class="container lgpd-page">
 
         <div class="lgpd-header">
             <span class="lgpd-law">LGPD · Lei nº 13.709/2018</span>
@@ -196,7 +166,7 @@
             </div>
         </section>
 
-    </main>
+    </div>
 
     {{-- ===================== JANELA: REVOGAR ===================== --}}
     <dialog class="lgpd-dialog" id="revogarDialog" aria-labelledby="revogarTitulo">
@@ -264,7 +234,4 @@
         @endif
     </script>
 
-    <x-notificacoes />
-
-</body>
-</html>
+</x-layouts.app>

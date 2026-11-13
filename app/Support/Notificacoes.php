@@ -23,10 +23,10 @@ class Notificacoes
     /** Códigos que o Laravel Fortify grava em session('status'), traduzidos. */
     private const CODIGOS_FORTIFY = [
         'two-factor-authentication-enabled' => ['info', 'Configuração iniciada. Siga os 3 passos abaixo para adicionar a conta no aplicativo autenticador e confirmar com o código de 6 dígitos.'],
-        'two-factor-authentication-confirmed' => ['sucesso', 'Verificação em duas etapas ativada. Guarde os seus códigos de recuperação em um lugar seguro.'],
+        'two-factor-authentication-confirmed' => ['sucesso', 'Verificação em duas etapas ativada! A partir de agora, o Ecoa vai pedir o código do aplicativo a cada novo acesso. Guarde os códigos de recuperação abaixo.'],
         'two-factor-authentication-disabled' => ['aviso', 'Verificação em duas etapas desativada.'],
         'recovery-codes-generated' => ['sucesso', 'Novos códigos de recuperação gerados. Os anteriores deixaram de valer.'],
-        'password-updated' => ['sucesso', 'Senha alterada com sucesso.'],
+        'password-updated' => ['sucesso', 'Senha alterada com sucesso. Use a nova senha no próximo acesso.'],
         'profile-information-updated' => ['sucesso', 'Dados do perfil atualizados.'],
     ];
 
@@ -39,14 +39,45 @@ class Notificacoes
         'info' => 'info',
     ];
 
+    /** Chave da fila de notificações que esperam a próxima página renderizada. */
+    public const FILA = 'notificacoes_pendentes';
+
     /**
-     * Notificações pendentes na sessão (flash), prontas para o front-end.
+     * Guarda uma notificação para a PRÓXIMA PÁGINA QUE FOR EXIBIDA, mesmo que
+     * antes haja vários redirecionamentos (ex.: login → painel → tela de
+     * segurança → confirmação de senha). O flash comum se perderia no
+     * primeiro redirecionamento. A fila é esvaziada por daSessao().
      *
-     * @return array<int, array{tipo: string, mensagem: string}>
+     * $fixa = true: o toast não fecha sozinho (ex.: bloqueio por tentativas).
+     */
+    public static function adiar(string $tipo, string $mensagem, ?string $titulo = null, bool $fixa = false): void
+    {
+        $item = ['tipo' => self::normalizarTipo($tipo), 'mensagem' => $mensagem];
+        if ($titulo !== null) {
+            $item['titulo'] = $titulo;
+        }
+        if ($fixa) {
+            $item['fixa'] = true;
+        }
+
+        session()->push(self::FILA, $item);
+    }
+
+    /**
+     * Notificações pendentes na sessão (flash e fila), prontas para o front-end.
+     *
+     * @return array<int, array{tipo: string, mensagem: string, titulo?: string, fixa?: bool}>
      */
     public static function daSessao(): array
     {
         $lista = [];
+
+        // A fila é lida e apagada aqui: cada mensagem aparece uma vez só.
+        foreach ((array) session()->pull(self::FILA, []) as $item) {
+            if (is_array($item) && isset($item['mensagem'])) {
+                $lista[] = $item;
+            }
+        }
 
         if ($status = session('status')) {
             [$tipo, $mensagem] = self::CODIGOS_FORTIFY[$status]

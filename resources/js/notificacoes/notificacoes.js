@@ -4,7 +4,8 @@
  * carregado pelos layouts junto com o componente <x-notificacoes />.
  *
  * API pública (window.Ecoa), para usar em qualquer tela:
- *   Ecoa.notificar('sucesso' | 'erro' | 'aviso' | 'info', 'mensagem')
+ *   Ecoa.notificar('sucesso' | 'erro' | 'aviso' | 'info', 'mensagem', 'título opcional', { fixa: true })
+ *   (fixa: não fecha sozinho; usado no bloqueio por excesso de tentativas)
  *   Ecoa.confirmar({ titulo, mensagem, botao, tipo })  -> Promise<boolean>
  *   Ecoa.carregando($botao, true | false)
  *   Ecoa.mostrarErros($form, { campo: ['mensagem'] })   (ex.: resposta 422)
@@ -34,7 +35,7 @@ const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').m
 
 /* ======================== Toasts ======================== */
 
-function notificar(tipo, mensagem, titulo) {
+function notificar(tipo, mensagem, titulo, opcoes = {}) {
     const config = TIPOS[tipo] || TIPOS.info;
     const $pilha = $('#toastPilha');
     if (!$pilha.length || !mensagem) {
@@ -44,7 +45,8 @@ function notificar(tipo, mensagem, titulo) {
     // Texto montado com .text(): mensagem nunca é interpretada como HTML (evita XSS).
     const $toast = $('<div class="toast-ecoa" />').addClass('toast-' + tipo)
         // Erro interrompe o leitor de tela; os demais esperam a vez.
-        .attr('role', tipo === 'erro' ? 'alert' : 'status');
+        .attr('role', tipo === 'erro' || opcoes.fixa ? 'alert' : 'status')
+        .toggleClass('toast-fixo', !!opcoes.fixa);
     $('<i aria-hidden="true" />').addClass('bi toast-icone ' + config.icone).appendTo($toast);
 
     const $corpo = $('<div class="toast-corpo" />').appendTo($toast);
@@ -55,13 +57,17 @@ function notificar(tipo, mensagem, titulo) {
         .append('<i class="bi bi-x-lg" aria-hidden="true"></i>')
         .on('click', () => fechar($toast))
         .appendTo($toast);
-    const $barra = $('<span class="toast-progresso" aria-hidden="true" />').appendTo($toast);
-
     $pilha.append($toast);
     // Pilha limitada: notificações demais viram ruído.
     $pilha.children('.toast-ecoa:not(.saindo)').slice(0, -MAX_TOASTS).each((_, el) => fechar($(el)));
 
     requestAnimationFrame(() => $toast.addClass('visivel'));
+
+    // Toast fixo (ex.: bloqueio por tentativas): fica até a pessoa fechar.
+    if (opcoes.fixa) {
+        return;
+    }
+    const $barra = $('<span class="toast-progresso" aria-hidden="true" />').appendTo($toast);
 
     // Fecha sozinho, mas pausa enquanto o mouse ou o foco estão no toast:
     // a pessoa não perde a mensagem que está lendo.
@@ -291,7 +297,7 @@ $(function () {
 
     // Flash do servidor e erros de validação que vieram com a página.
     const dados = JSON.parse($('#notificacoesIniciais').text() || '{}');
-    (dados.notificacoes || []).forEach((n) => notificar(n.tipo, n.mensagem));
+    (dados.notificacoes || []).forEach((n) => notificar(n.tipo, n.mensagem, n.titulo, { fixa: !!n.fixa }));
     if (dados.erros && Object.keys(dados.erros).length) {
         avisarErrosDeValidacao(null, dados.erros);
     }

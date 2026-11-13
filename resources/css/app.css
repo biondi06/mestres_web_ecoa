@@ -4025,6 +4025,14 @@ input[type=password]:focus-visible, .auth-form-group input:not([type=checkbox]):
 .familia-form .familia-checklist .correto input[type=checkbox] { width: 22px; height: 22px; }
 .familia-form .familia-checklist .correto.desligado { display: none; }
 
+/* Toasts: botão de fechar com alvo de toque decente e toast fixo destacado */
+.toast-fechar { min-width: 32px; min-height: 32px; display: inline-grid; place-items: center; }
+.toast-ecoa.toast-fixo { border-left-width: 5px; }
+@media (max-width: 560px) {
+    .toast-pilha { left: 12px; right: 12px; top: 12px; width: auto; }
+    .toast-ecoa { width: 100%; }
+}
+
 /* Movimento reduzido: sem animações para quem pediu isso ao sistema */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

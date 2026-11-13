@@ -2,64 +2,88 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Perfil;
+use App\Models\AuditoriaLog;
+use App\Models\PlanoTerapeutico;
 use App\Models\RegistroEvolucao;
+use App\Models\RegistroExercicioRealizado;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
+/**
+ * Diário de evolução da fala.
+ *
+ * A ORIGEM não vem do formulário: é definida pelo perfil de quem registra.
+ * Fonoaudiólogo registra "sessão"; responsável legal registra "casa". Assim
+ * ninguém consegue marcar uma prática em casa como se fosse sessão clínica.
+ */
 class RegistroEvolucaoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(Request $request, PlanoTerapeutico $plano): RedirectResponse
     {
-        //
-    }
+        $usuario = $request->user();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        if ($usuario->temPerfil(Perfil::Fonoaudiologo)) {
+            Gate::authorize('registrarSessao', $plano);
+            $origem = RegistroEvolucao::ORIGEM_SESSAO;
+        } else {
+            Gate::authorize('registrarPraticaEmCasa', $plano);
+            $origem = RegistroEvolucao::ORIGEM_CASA;
+        }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $dados = $request->validate([
+            'data_registro' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:'.$plano->data_criacao->toDateString()],
+            'observacoes' => ['nullable', 'string', 'max:2000'],
+            'exercicios' => ['nullable', 'array'],
+            'exercicios.*.feito' => ['nullable', 'boolean'],
+            'exercicios.*.correto' => ['nullable', 'boolean'],
+        ], [
+            'data_registro.required' => 'Informe a data.',
+            'data_registro.before_or_equal' => 'A data não pode estar no futuro.',
+            'data_registro.after_or_equal' => 'A data não pode ser anterior à criação do plano.',
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(RegistroEvolucao $registroEvolucao)
-    {
-        //
-    }
+        // Só contam exercícios que de fato pertencem a este plano (a chave do
+        // array é o id do exercício; ids de fora do plano são descartados).
+        $doPlano = $plano->atribuicoes()->pluck('exercicio_id')->all();
+        $feitos = collect($dados['exercicios'] ?? [])
+            ->filter(fn ($item, $exercicioId) => ! empty($item['feito']) && in_array((int) $exercicioId, $doPlano, true));
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(RegistroEvolucao $registroEvolucao)
-    {
-        //
-    }
+        if ($feitos->isEmpty() && blank($dados['observacoes'] ?? null)) {
+            throw ValidationException::withMessages([
+                'observacoes' => 'Marque ao menos um exercício feito ou escreva uma observação.',
+            ]);
+        }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, RegistroEvolucao $registroEvolucao)
-    {
-        //
-    }
+        DB::transaction(function () use ($plano, $usuario, $origem, $dados, $feitos) {
+            $registro = RegistroEvolucao::create([
+                'crianca_id' => $plano->crianca_id,
+                'plano_id' => $plano->id,
+                'relator_id' => $usuario->id,
+                'data_registro' => $dados['data_registro'],
+                'origem' => $origem,
+                'observacoes' => $dados['observacoes'] ?? null,
+            ]);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(RegistroEvolucao $registroEvolucao)
-    {
-        //
+            foreach ($feitos as $exercicioId => $item) {
+                RegistroExercicioRealizado::create([
+                    'registro_evolucao_id' => $registro->id,
+                    'exercicio_id' => (int) $exercicioId,
+                    'realizado_corretamente' => ! empty($item['correto']),
+                ]);
+            }
+
+            AuditoriaLog::registrar('evolucao_registrada', [
+                'user_id' => $usuario->id,
+                'detalhes' => ['origem' => $origem],
+            ]);
+        });
+
+        return back()->with('status', $origem === RegistroEvolucao::ORIGEM_SESSAO
+            ? 'Sessão registrada no diário de evolução.'
+            : 'Prática em casa registrada. Obrigado!');
     }
 }

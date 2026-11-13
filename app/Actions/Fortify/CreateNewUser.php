@@ -6,6 +6,7 @@ use App\Enums\Perfil;
 use App\Models\AuditoriaLog;
 use App\Models\Consentimento;
 use App\Models\ConviteAcesso;
+use App\Models\ResponsavelLegal;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -72,6 +73,18 @@ class CreateNewUser implements CreatesNewUsers
                     'user_id' => $usuario->id,
                     'detalhes' => ['perfil' => $perfil->value],
                 ]);
+
+                // Responsável convidado por um fonoaudiólogo: liga a conta nova
+                // aos cadastros de responsável que esperavam por ela (pode ser
+                // mais de uma criança). Isso só acontece pelo CONVITE, porque o
+                // token prova que a pessoa recebeu o e-mail. No cadastro aberto
+                // não há essa prova; se ele ligasse pelo e-mail digitado,
+                // qualquer pessoa poderia ver os dados de outra família.
+                if ($perfil === Perfil::ResponsavelLegal) {
+                    ResponsavelLegal::whereNull('usuario_id')
+                        ->where('email', $convite->email)
+                        ->update(['usuario_id' => $usuario->id]);
+                }
             }
 
             // Requisitos 4.4, 4.5 e 4.7: finalidade, data e versão do termo aceito.

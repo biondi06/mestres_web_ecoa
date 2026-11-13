@@ -25,4 +25,20 @@ class Exercicio extends Model
     {
         return $this->hasMany(PlanoExercicio::class);
     }
+
+    public function videos(): HasMany
+    {
+        return $this->hasMany(ArquivoVideo::class);
+    }
+
+    /** Rótulo legível da dificuldade (o banco guarda sem acento). */
+    public function dificuldadeRotulo(): string
+    {
+        return match ($this->dificuldade) {
+            'iniciante' => 'Iniciante',
+            'intermediario' => 'Intermediário',
+            'avancado' => 'Avançado',
+            default => ucfirst((string) $this->dificuldade),
+        };
+    }
 }

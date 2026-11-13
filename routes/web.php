@@ -1,5 +1,15 @@
 <?php
 
+use App\Enums\Perfil;
+use App\Http\Controllers\ArquivoVideoController;
+use App\Http\Controllers\ComentarioPlanoController;
+use App\Http\Controllers\CriancaController;
+use App\Http\Controllers\ExercicioController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PlanoExercicioController;
+use App\Http\Controllers\PlanoTerapeuticoController;
+use App\Http\Controllers\RegistroEvolucaoController;
+use App\Http\Middleware\EnsurePerfil;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\ConviteAcessoController;
@@ -12,19 +22,69 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'two_factor_required'])->group(function () {
 
-    // A home abre sempre. Ela só avisa quando não há consentimento ativo.
-    Route::get('/home', function () {
-        $usuario = auth()->user();
-
-        return view('home', [
-            'usuario' => $usuario,
-            'ultimoConsentimento' => $usuario->consentimentos()->latest('aceito_em')->first(),
-        ]);
-    })->name('home');
+    // Painel inicial: cada perfil vê o seu (HomeController).
+    Route::get('/home', HomeController::class)->name('home');
 
     // Áreas que tratam dados exigem consentimento ativo (requisito 4.6).
     // Sem ele, o middleware "consent_active" leva o usuário a /meus-dados.
     Route::middleware('consent_active')->group(function () {
+
+        /*
+        |------------------------------------------------------------------
+        | Área clínica
+        |------------------------------------------------------------------
+        | Duas barreiras: o middleware "perfil" barra a área inteira pelo
+        | perfil (o Administrador de TI nunca entra aqui), e cada controller
+        | ainda chama a Policy para conferir a criança/plano específicos.
+        */
+        $clinicos = EnsurePerfil::para(Perfil::Fonoaudiologo, Perfil::CoordenadorClinico, Perfil::ResponsavelLegal);
+        $profissionais = EnsurePerfil::para(Perfil::Fonoaudiologo, Perfil::CoordenadorClinico);
+        $fonoaudiologo = EnsurePerfil::para(Perfil::Fonoaudiologo);
+
+        // Crianças (escrita só do fonoaudiólogo; a Policy decide qual criança)
+        Route::middleware($fonoaudiologo)->group(function () {
+            Route::get('/criancas/nova', [CriancaController::class, 'create'])->name('criancas.create');
+            Route::post('/criancas', [CriancaController::class, 'store'])->name('criancas.store');
+            Route::get('/criancas/{crianca}/editar', [CriancaController::class, 'edit'])->name('criancas.edit');
+            Route::put('/criancas/{crianca}', [CriancaController::class, 'update'])->name('criancas.update');
+            Route::post('/criancas/{crianca}/fonoaudiologos', [CriancaController::class, 'vincularColega'])->name('criancas.vincular');
+            Route::delete('/criancas/{crianca}/fonoaudiologos/{fonoaudiologo}', [CriancaController::class, 'desvincularColega'])->name('criancas.desvincular');
+
+            // Planos terapêuticos
+            Route::get('/criancas/{crianca}/planos/novo', [PlanoTerapeuticoController::class, 'create'])->name('planos.create');
+            Route::post('/criancas/{crianca}/planos', [PlanoTerapeuticoController::class, 'store'])->name('planos.store');
+            Route::get('/planos/{plano}/editar', [PlanoTerapeuticoController::class, 'edit'])->name('planos.edit');
+            Route::put('/planos/{plano}', [PlanoTerapeuticoController::class, 'update'])->name('planos.update');
+
+            // Exercícios atribuídos ao plano e comentários colaborativos
+            Route::post('/planos/{plano}/exercicios', [PlanoExercicioController::class, 'store'])->name('planos.exercicios.store');
+            Route::delete('/planos/{plano}/exercicios/{atribuicao}', [PlanoExercicioController::class, 'destroy'])->name('planos.exercicios.destroy');
+            Route::post('/planos/{plano}/comentarios', [ComentarioPlanoController::class, 'store'])->name('planos.comentarios.store');
+
+            // Biblioteca: cadastro e vídeos
+            Route::get('/biblioteca/novo', [ExercicioController::class, 'create'])->name('exercicios.create');
+            Route::post('/biblioteca', [ExercicioController::class, 'store'])->name('exercicios.store');
+            Route::get('/biblioteca/{exercicio}/editar', [ExercicioController::class, 'edit'])->name('exercicios.edit');
+            Route::put('/biblioteca/{exercicio}', [ExercicioController::class, 'update'])->name('exercicios.update');
+            Route::delete('/biblioteca/{exercicio}', [ExercicioController::class, 'destroy'])->name('exercicios.destroy');
+            Route::post('/biblioteca/{exercicio}/videos', [ArquivoVideoController::class, 'store'])->name('videos.store');
+            Route::delete('/videos/{video}', [ArquivoVideoController::class, 'destroy'])->name('videos.destroy');
+        });
+
+        // Biblioteca completa: fonoaudiólogo e coordenação
+        Route::get('/biblioteca', [ExercicioController::class, 'index'])->middleware($profissionais)->name('exercicios.index');
+
+        // Leitura clínica (cada perfil vê só o que a Policy permite)
+        Route::middleware($clinicos)->group(function () {
+            Route::get('/criancas', [CriancaController::class, 'index'])->name('criancas.index');
+            Route::get('/criancas/{crianca}', [CriancaController::class, 'show'])->name('criancas.show');
+            Route::get('/planos/{plano}', [PlanoTerapeuticoController::class, 'show'])->name('planos.show');
+            Route::get('/biblioteca/{exercicio}', [ExercicioController::class, 'show'])->name('exercicios.show');
+            Route::get('/videos/{video}', [ArquivoVideoController::class, 'show'])->name('videos.show');
+
+            // Diário: a origem (sessão ou casa) é definida pelo perfil no controller.
+            Route::post('/planos/{plano}/evolucoes', [RegistroEvolucaoController::class, 'store'])->name('planos.evolucoes.store');
+        });
 
         // Trilha de auditoria: coordenador clínico e administrador de TI
         // (Gate "ver-auditoria").

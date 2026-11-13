@@ -2819,3 +2819,248 @@ footer {
 }
 
 .convite-acoes form { margin: 0; }
+
+/* =========================================================
+   ÁREA CLÍNICA (crianças, planos, biblioteca, diário)
+   Usada pelo layout x-layouts.clinico. Reaproveita as cores
+   do :root e os selos .internal-badge. Mobile primeiro: as
+   grades viram uma coluna abaixo de 760px.
+========================================================= */
+
+.clinico-body { background: var(--paper); min-height: 100vh; color: var(--ink); }
+
+/* Barra superior */
+.clinico-topo { background: var(--teal-900); color: var(--white); }
+.clinico-topo-linha {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 14px 20px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto;
+}
+.clinico-marca {
+    font-family: 'Newsreader', Georgia, serif; font-size: 21px; font-weight: 600;
+    color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 8px;
+}
+.clinico-marca img { height: 26px; width: auto; }
+.clinico-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.clinico-nav a {
+    color: rgba(244,246,242,.78); text-decoration: none; font-size: 13.5px; font-weight: 500;
+    padding: 7px 12px; border-radius: 8px; transition: background .15s, color .15s;
+}
+.clinico-nav a:hover { background: rgba(244,246,242,.08); color: var(--white); }
+.clinico-nav a.ativo { background: rgba(244,246,242,.14); color: var(--white); }
+.clinico-conta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: rgba(244,246,242,.8); }
+.clinico-conta form { margin: 0; }
+.clinico-conta button {
+    background: transparent; border: 1px solid rgba(244,246,242,.3); color: var(--white);
+    border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.clinico-conta button:hover { background: rgba(244,246,242,.1); }
+
+/* Conteúdo */
+.clinico-main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+.clinico-trilha { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+.clinico-trilha a { color: var(--teal-700); text-decoration: none; }
+.clinico-trilha a:hover { text-decoration: underline; }
+.clinico-cabecalho {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 22px;
+}
+.clinico-cabecalho h1 {
+    font-family: 'Newsreader', Georgia, serif; font-size: 28px; font-weight: 600;
+    line-height: 1.15; margin: 0;
+}
+.clinico-cabecalho p { color: var(--muted); font-size: 14px; margin: 6px 0 0; max-width: 70ch; }
+.clinico-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.clinico-card {
+    background: var(--white); border-radius: 14px; padding: 22px 24px;
+    box-shadow: var(--shadow-sm); margin-bottom: 18px;
+}
+.clinico-card h2 {
+    font-family: 'Newsreader', Georgia, serif; font-size: 19px; font-weight: 600;
+    margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.clinico-card h2 small { font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+
+.clinico-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.clinico-grid.lateral { grid-template-columns: 2fr 1fr; }
+.clinico-grid > div > .clinico-card:last-child, .clinico-grid > .clinico-card { margin-bottom: 0; }
+.clinico-coluna { display: flex; flex-direction: column; gap: 18px; }
+.clinico-coluna > .clinico-card { margin-bottom: 0; }
+
+/* Números do painel */
+.clinico-numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.clinico-numero { background: var(--white); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow-sm); }
+.clinico-numero strong {
+    display: block; font-family: 'Newsreader', Georgia, serif; font-size: 30px;
+    color: var(--teal-700); line-height: 1;
+}
+.clinico-numero span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+/* Avisos */
+.clinico-aviso {
+    padding: 12px 14px; border-radius: 10px; font-size: 13.5px; margin-bottom: 16px;
+    background: rgba(27,94,90,.07); color: var(--teal-800); border: 1px solid rgba(27,94,90,.15);
+}
+.clinico-aviso.sucesso { background: rgba(47,122,79,.08); color: var(--success); border-color: rgba(47,122,79,.2); }
+.clinico-aviso.erro { background: rgba(179,69,47,.07); color: var(--danger); border-color: rgba(179,69,47,.25); }
+.clinico-aviso.atencao { background: rgba(198,135,58,.1); color: #7a4f1d; border-color: rgba(198,135,58,.3); }
+.clinico-aviso ul { margin: 6px 0 0; padding-left: 18px; }
+.clinico-aviso code {
+    display: block; margin-top: 8px; padding: 8px 10px; background: var(--white);
+    border-radius: 6px; word-break: break-all; font-size: 12px; color: var(--ink);
+}
+
+/* Botões */
+.clinico-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 16px; border-radius: 9px; border: 1px solid transparent;
+    font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+    background: var(--teal-700); color: var(--white); transition: background .15s;
+}
+.clinico-btn:hover { background: var(--teal-800); }
+.clinico-btn.secundario { background: transparent; color: var(--teal-700); border-color: rgba(27,94,90,.35); }
+.clinico-btn.secundario:hover { background: var(--paper); }
+.clinico-btn.ambar { background: var(--amber); color: #241505; }
+.clinico-btn.ambar:hover { background: #b3792f; }
+.clinico-btn.perigo { background: transparent; color: var(--danger); border-color: rgba(179,69,47,.4); }
+.clinico-btn.perigo:hover { background: rgba(179,69,47,.07); }
+.clinico-btn.pequeno { padding: 6px 11px; font-size: 12.5px; }
+
+/* Formulários */
+.clinico-form { display: grid; gap: 16px; }
+.clinico-form .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.clinico-campo label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.clinico-campo .dica { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.clinico-campo input[type=text], .clinico-campo input[type=email], .clinico-campo input[type=date],
+.clinico-campo input[type=search], .clinico-campo input[type=file], .clinico-campo select, .clinico-campo textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid rgba(22,35,31,.18); border-radius: 9px;
+    font: inherit; font-size: 14px; background: var(--white); color: var(--ink);
+}
+.clinico-campo textarea { min-height: 110px; resize: vertical; }
+.clinico-campo input:focus, .clinico-campo select:focus, .clinico-campo textarea:focus {
+    outline: 2px solid rgba(27,94,90,.35); outline-offset: 1px; border-color: var(--teal-700);
+}
+.clinico-campo .erro { color: var(--danger); font-size: 12.5px; margin-top: 5px; }
+.clinico-campo.com-erro input, .clinico-campo.com-erro select, .clinico-campo.com-erro textarea { border-color: var(--danger); }
+.clinico-separador {
+    font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px;
+}
+
+/* Listas e tabelas */
+.clinico-tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.clinico-tabela th {
+    text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); font-weight: 600; padding: 0 10px 10px; border-bottom: 1px solid var(--line);
+}
+.clinico-tabela td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.clinico-tabela tr:last-child td { border-bottom: 0; }
+.clinico-tabela a { color: var(--teal-700); font-weight: 600; text-decoration: none; }
+.clinico-tabela a:hover { text-decoration: underline; }
+
+.clinico-lista { list-style: none; margin: 0; padding: 0; }
+.clinico-lista li {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.clinico-lista li:last-child { border-bottom: 0; }
+.clinico-lista a { color: var(--teal-700); font-weight: 600; text-decoration: none; }
+.clinico-lista .meta { color: var(--muted); font-size: 12.5px; }
+
+.clinico-dados { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; font-size: 14px; }
+.clinico-dados dt { color: var(--muted); }
+.clinico-dados dd { margin: 0; }
+
+.clinico-texto { white-space: pre-line; font-size: 14px; line-height: 1.6; margin: 0; }
+.clinico-vazio { color: var(--muted); font-size: 14px; padding: 18px 0; text-align: center; margin: 0; }
+
+/* Filtros da biblioteca */
+.clinico-filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px; }
+.clinico-filtros .clinico-campo { min-width: 160px; flex: 1; }
+.clinico-filtros .clinico-campo label { font-size: 12px; }
+
+/* Cartões da biblioteca */
+.clinico-exercicios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.clinico-exercicio {
+    background: var(--white); border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit;
+    border: 1px solid transparent; transition: border-color .15s, transform .15s;
+}
+.clinico-exercicio:hover { border-color: rgba(27,94,90,.3); transform: translateY(-1px); }
+.clinico-exercicio h3 { font-size: 15.5px; margin: 0; }
+.clinico-exercicio p { font-size: 13px; color: var(--muted); margin: 0; flex: 1; }
+.clinico-fonema {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; background: rgba(27,94,90,.08);
+    color: var(--teal-700); padding: 3px 8px; border-radius: 6px; display: inline-block;
+}
+.clinico-rodape-cartao { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+
+/* Diário (linha do tempo) */
+.clinico-diario { list-style: none; margin: 0; padding: 0; position: relative; }
+.clinico-diario li { position: relative; padding: 0 0 18px 26px; }
+.clinico-diario li::before {
+    content: ""; position: absolute; left: 6px; top: 6px; bottom: -6px; width: 2px; background: var(--line);
+}
+.clinico-diario li:last-child::before { display: none; }
+.clinico-diario li::after {
+    content: ""; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--teal-700); border: 3px solid var(--white); box-shadow: 0 0 0 1px var(--line);
+}
+.clinico-diario li.casa::after { background: var(--amber); }
+.clinico-diario .cabeca { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.clinico-diario .cabeca strong { color: var(--ink); font-size: 14px; }
+.clinico-diario .corpo { font-size: 14px; margin-top: 6px; white-space: pre-line; }
+.clinico-diario .feitos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+/* Comentários do plano colaborativo */
+.clinico-comentario { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.clinico-comentario:last-child { border-bottom: 0; }
+.clinico-comentario .autor { font-size: 13px; color: var(--muted); }
+.clinico-comentario .autor strong { color: var(--ink); }
+.clinico-comentario p { font-size: 14px; margin: 5px 0 0; white-space: pre-line; }
+
+/* Exercícios marcados no registro de evolução */
+.clinico-checklist { display: grid; gap: 8px; }
+.clinico-checklist .item {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px;
+}
+.clinico-checklist label { display: flex; gap: 8px; align-items: center; font-weight: 500; font-size: 13.5px; cursor: pointer; }
+.clinico-checklist .correto { color: var(--muted); }
+.clinico-checklist .correto.desligado { opacity: .45; }
+
+.clinico-video { width: 100%; border-radius: 10px; background: #000; max-height: 360px; }
+
+/* Paginação: links do Laravel (view pagination::simple-default) */
+.clinico-paginacao { margin-top: 14px; }
+.clinico-paginacao nav ul { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0; justify-content: space-between; }
+.clinico-paginacao a, .clinico-paginacao span {
+    display: inline-block; padding: 7px 12px; border-radius: 8px; font-size: 13px;
+    border: 1px solid var(--line); color: var(--teal-700); text-decoration: none; background: var(--white);
+}
+.clinico-paginacao span { color: var(--muted-light); }
+
+@media (max-width: 900px) {
+    .clinico-exercicios { grid-template-columns: repeat(2, 1fr); }
+    .clinico-numeros { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 760px) {
+    .clinico-main { padding: 20px 14px 50px; }
+    .clinico-topo-linha { padding: 12px 14px; gap: 10px; }
+    .clinico-cabecalho h1 { font-size: 24px; }
+    .clinico-grid, .clinico-grid.lateral, .clinico-form .duas, .clinico-exercicios { grid-template-columns: 1fr; }
+    .clinico-card { padding: 18px 16px; }
+    .clinico-nav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+    .clinico-nav a { white-space: nowrap; }
+    .clinico-conta .nome { display: none; }
+    .clinico-dados { grid-template-columns: 1fr; gap: 2px; }
+    .clinico-dados dd { margin-bottom: 8px; }
+
+    /* Tabela vira cartões: cada célula mostra o rótulo (atributo data-rotulo). */
+    .clinico-tabela thead { display: none; }
+    .clinico-tabela tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .clinico-tabela tr:last-child { border-bottom: 0; }
+    .clinico-tabela td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 0; text-align: right; }
+    .clinico-tabela td[data-rotulo]::before { content: attr(data-rotulo); color: var(--muted); font-size: 12.5px; text-align: left; }
+}

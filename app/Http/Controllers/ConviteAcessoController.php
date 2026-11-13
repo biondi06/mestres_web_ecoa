@@ -6,15 +6,13 @@ use App\Enums\Perfil;
 use App\Models\AuditoriaLog;
 use App\Models\ConviteAcesso;
 use App\Models\User;
-use App\Notifications\ConviteAcessoNotification;
+use App\Support\EnvioDeConvite;
 use App\Support\FusoHorario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Throwable;
 
 /**
  * Gestão de acessos profissionais, exclusiva do Administrador de TI.
@@ -148,17 +146,6 @@ class ConviteAcessoController extends Controller
      */
     private function enviarPorEmail(ConviteAcesso $convite, string $token, User $administrador): bool
     {
-        try {
-            Notification::route('mail', $convite->email)
-                ->notify(new ConviteAcessoNotification($convite, $token, $administrador->name));
-        } catch (Throwable $erro) {
-            // O problema é registrado no log do Laravel, mas não derruba a
-            // tela: o administrador recebe o link como alternativa.
-            report($erro);
-
-            return false;
-        }
-
-        return ! in_array(config('mail.default'), ['log', 'array'], true);
+        return EnvioDeConvite::enviar($convite, $token, $administrador->name);
     }
 }

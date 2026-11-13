@@ -35,14 +35,25 @@ class ConviteAcessoNotification extends Notification
         $perfil = $this->convite->perfil->rotulo();
         $validoAte = FusoHorario::formatar($this->convite->expira_em);
 
-        return (new MailMessage)
+        // Para o responsável legal, o texto explica o motivo do convite sem
+        // citar o nome da criança nem a dificuldade (minimização: o e-mail
+        // pode ser lido por terceiros ou cair em outra caixa).
+        $paraResponsavel = ! $this->convite->perfil->ehProfissional();
+
+        $mensagem = (new MailMessage)
             ->subject('Convite de acesso ao Ecoa')
             ->greeting('Olá!')
-            ->line("{$this->convidadoPor} convidou você para criar uma conta no Ecoa com o perfil de {$perfil}.")
+            ->line($paraResponsavel
+                ? "{$this->convidadoPor}, fonoaudiólogo(a), convidou você para acompanhar no Ecoa os exercícios e a evolução da criança sob sua responsabilidade."
+                : "{$this->convidadoPor} convidou você para criar uma conta no Ecoa com o perfil de {$perfil}.")
             ->action('Criar minha conta', $link)
             ->line("Este convite vale até {$validoAte}, só pode ser usado uma vez e só funciona com este e-mail.")
-            ->line('Ao criar a conta, você escolhe a sua própria senha. Por segurança, no primeiro acesso você também ativa a verificação em duas etapas.')
-            ->line('Se você não esperava este convite, pode ignorar esta mensagem.')
+            ->line($paraResponsavel
+                ? 'Ao criar a conta, você escolhe a sua própria senha e lê os Termos de Uso antes de aceitar.'
+                : 'Ao criar a conta, você escolhe a sua própria senha. Por segurança, no primeiro acesso você também ativa a verificação em duas etapas.')
+            ->line('Se você não esperava este convite, pode ignorar esta mensagem.');
+
+        return $mensagem
             ->salutation('Atenciosamente, Equipe Ecoa')
             ->theme('ecoa')
             ->withSymfonyMessage(function ($message) {

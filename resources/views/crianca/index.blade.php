@@ -1,0 +1,57 @@
+{{-- Lista de crianças. O conteúdo já vem filtrado por Crianca::visiveisPara. --}}
+<x-layouts.clinico titulo="Crianças">
+
+    <div class="clinico-cabecalho">
+        <div>
+            <h1>Crianças</h1>
+            <p>
+                @if (auth()->user()->temPerfil(App\Enums\Perfil::Fonoaudiologo))
+                    Crianças que você atende, como responsável pelo caso ou colaborador.
+                @elseif (auth()->user()->temPerfil(App\Enums\Perfil::CoordenadorClinico))
+                    Todos os pacientes da clínica (somente leitura).
+                @else
+                    Crianças sob sua responsabilidade.
+                @endif
+            </p>
+        </div>
+        @can('create', App\Models\Crianca::class)
+            <a href="{{ route('criancas.create') }}" class="clinico-btn ambar">+ Cadastrar criança</a>
+        @endcan
+    </div>
+
+    <section class="clinico-card">
+        <form method="GET" class="clinico-filtros" role="search">
+            <div class="clinico-campo">
+                <label for="busca">Buscar pelo nome</label>
+                <input type="search" id="busca" name="busca" value="{{ $busca }}">
+            </div>
+            <button type="submit" class="clinico-btn secundario">Buscar</button>
+        </form>
+
+        @if ($criancas->isEmpty())
+            <p class="clinico-vazio">Nenhuma criança encontrada.</p>
+        @else
+            <table class="clinico-tabela">
+                <thead><tr><th>Nome</th><th>Idade</th><th>Plano ativo</th><th>Último registro</th></tr></thead>
+                <tbody>
+                    @foreach ($criancas as $crianca)
+                        <tr>
+                            <td data-rotulo="Nome"><a href="{{ route('criancas.show', $crianca) }}">{{ $crianca->nome }}</a></td>
+                            <td data-rotulo="Idade">{{ $crianca->idade() }} anos</td>
+                            <td data-rotulo="Plano ativo">
+                                @if ($plano = $crianca->planos->first())
+                                    <span class="internal-badge success">{{ $plano->tipo_dificuldade }}</span>
+                                @else
+                                    <span class="internal-badge neutral">sem plano ativo</span>
+                                @endif
+                            </td>
+                            <td data-rotulo="Último registro">{{ $crianca->evolucoes_max_data_registro ? \Illuminate\Support\Carbon::parse($crianca->evolucoes_max_data_registro)->format('d/m/Y') : '—' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            <div class="clinico-paginacao">{{ $criancas->links('partials.paginacao') }}</div>
+        @endif
+    </section>
+
+</x-layouts.clinico>

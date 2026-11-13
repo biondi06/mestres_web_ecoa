@@ -23,6 +23,14 @@ class EventoAuditoria
         'convite_usado'                   => 'Convite de acesso utilizado',
         'convite_revogado'                => 'Convite de acesso revogado',
         'administrador_inicial_criado'    => 'Administrador inicial criado',
+        // Área clínica: registra QUEM fez e QUANDO, mas só o id do registro
+        // (nunca o conteúdo clínico), para a trilha não virar cópia do prontuário.
+        'crianca_cadastrada'              => 'Criança cadastrada',
+        'crianca_atualizada'              => 'Dados da criança atualizados',
+        'vinculo_fonoaudiologo'           => 'Fonoaudiólogo vinculado ao caso',
+        'plano_criado'                    => 'Plano terapêutico criado',
+        'plano_atualizado'                => 'Plano terapêutico atualizado',
+        'evolucao_registrada'             => 'Registro no diário de evolução',
     ];
 
     public static function rotulo(string $evento): string

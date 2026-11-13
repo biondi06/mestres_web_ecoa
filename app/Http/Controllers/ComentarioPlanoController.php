@@ -3,63 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Models\ComentarioPlano;
+use App\Models\PlanoTerapeutico;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
+/**
+ * Comentários do plano colaborativo, entre os fonoaudiólogos vinculados ao
+ * caso. O texto é criptografado no banco (cast "encrypted" do model).
+ */
 class ComentarioPlanoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(Request $request, PlanoTerapeutico $plano): RedirectResponse
     {
-        //
-    }
+        Gate::authorize('comentar', $plano);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        $dados = $request->validate(
+            ['comentario' => ['required', 'string', 'max:2000']],
+            ['comentario.required' => 'Escreva o comentário.']
+        );
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        ComentarioPlano::create([
+            'plano_id' => $plano->id,
+            'fonoaudiologo_id' => $request->user()->fonoaudiologo->id,
+            'comentario' => $dados['comentario'],
+            'data_hora' => now(),
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(ComentarioPlano $comentarioPlano)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(ComentarioPlano $comentarioPlano)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, ComentarioPlano $comentarioPlano)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(ComentarioPlano $comentarioPlano)
-    {
-        //
+        return redirect()->to(route('planos.show', $plano).'#comentarios')->with('status', 'Comentário publicado.');
     }
 }

@@ -91,6 +91,18 @@
                 </section>
             @endif
 
+            {{-- Lembrete semanal (só família ligada a uma criança) --}}
+            @if ($responsavelLegal)
+                <section class="clinico-card">
+                    <h2><span><i class="bi bi-envelope-heart" aria-hidden="true"></i> Lembretes por e-mail</span></h2>
+                    <label class="perfil-opcao">
+                        <input type="checkbox" name="lembrete_semanal" value="1" @checked(old('lembrete_semanal', $responsavelLegal->lembrete_semanal))>
+                        <span>Receber um lembrete por e-mail quando a semana passar sem prática registrada em casa
+                            <small>Chega na segunda de manhã, só nas semanas sem registro. Não traz informação de saúde, só o primeiro nome da criança.</small></span>
+                    </label>
+                </section>
+            @endif
+
             <div class="clinico-acoes">
                 <button type="submit" class="clinico-btn" data-carregando="Salvando…"><i class="bi bi-check2" aria-hidden="true"></i> Salvar perfil</button>
                 <a href="{{ route('security.index') }}" class="clinico-btn secundario"><i class="bi bi-shield-lock" aria-hidden="true"></i> Senha e verificação em duas etapas</a>

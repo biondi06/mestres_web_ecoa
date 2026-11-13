@@ -30,6 +30,11 @@ return [
     // cada deploy. Ver App\Support\ArquivosPrivados.
     'disco_arquivos' => env('ECOA_DISCO_ARQUIVOS', 'local'),
 
+    // Lembrete semanal por e-mail às famílias sem prática em casa na semana
+    // anterior (comando ecoa:lembrar-pratica, agendado em routes/console.php).
+    // Interruptor geral: "false" desliga o envio sem precisar de deploy.
+    'lembrete_semanal' => (bool) env('ECOA_LEMBRETE_SEMANAL', true),
+
     // Senha das contas de DEMONSTRAÇÃO criadas por DadosDemonstracaoSeeder
     // (só ambiente local/testes). Fica no .env, nunca no código.
     'senha_demo' => env('ECOA_SENHA_DEMO'),

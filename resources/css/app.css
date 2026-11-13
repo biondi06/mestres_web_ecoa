@@ -3765,3 +3765,8 @@ body.com-gaveta { overflow: hidden; }
 .familia-metas summary .familia-seta { margin-left: auto; }
 .familia-metas[open] summary { margin-bottom: 8px; }
 .familia-metas[open] .familia-seta { transform: rotate(180deg); }
+
+/* Opção (caixa de seleção) em "Meu perfil" — alvo de toque grande no celular. */
+.perfil-opcao { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; margin: 0; }
+.perfil-opcao input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
+.perfil-opcao small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }

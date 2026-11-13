@@ -14,6 +14,11 @@ class ResponsavelLegal extends Model
         'nome',
         'contato',
         'email',
+        'lembrete_semanal',
+    ];
+
+    protected $casts = [
+        'lembrete_semanal' => 'boolean',
     ];
 
     public function usuario(): BelongsTo
@@ -24,5 +29,11 @@ class ResponsavelLegal extends Model
     public function criancas(): HasMany
     {
         return $this->hasMany(Crianca::class);
+    }
+
+    /** Lembretes semanais de prática em casa já enviados a esta família. */
+    public function lembretesEnviados(): HasMany
+    {
+        return $this->hasMany(LembreteEnviado::class);
     }
 }

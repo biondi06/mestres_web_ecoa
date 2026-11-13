@@ -21,11 +21,12 @@ class PerfilController extends Controller
 {
     public function show(Request $request): View
     {
-        $usuario = $request->user()->load('fonoaudiologo');
+        $usuario = $request->user()->load('fonoaudiologo', 'responsavelLegal');
 
         return view('perfil.show', [
             'usuario' => $usuario,
             'fonoaudiologo' => $usuario->temPerfil(Perfil::Fonoaudiologo) ? $usuario->fonoaudiologo : null,
+            'responsavelLegal' => $usuario->temPerfil(Perfil::ResponsavelLegal) ? $usuario->responsavelLegal : null,
         ]);
     }
 
@@ -58,6 +59,11 @@ class PerfilController extends Controller
             ArquivosPrivados::apagar($antiga);
         }
         $usuario->save();
+
+        // Lembrete semanal por e-mail: só a família tem (caixa desmarcada = desligado).
+        if ($usuario->temPerfil(Perfil::ResponsavelLegal) && $usuario->responsavelLegal) {
+            $usuario->responsavelLegal->update(['lembrete_semanal' => $request->boolean('lembrete_semanal')]);
+        }
 
         if ($ehFono) {
             $usuario->fonoaudiologo->update([

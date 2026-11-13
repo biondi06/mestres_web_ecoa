@@ -225,6 +225,9 @@ jobs:
       # Pastas que não são código da aplicação. As de tradução (lang) só têm texto
       # exibido ao usuário; a regra de "segredo no código" confunde a chave 'password'
       # de uma mensagem de erro com uma senha (falso positivo).
+      # Falsos positivos confirmados ficam em bearer.ignore (raiz do repositório),
+      # cada um com justificativa, autor e data — lido automaticamente pelo
+      # bearer scan. Nunca ignorar um achado sem a correção ou mitigação descrita lá.
       BEARER_IGNORAR: 'tests/**,vendor/**,node_modules/**,storage/**,public/build/**,resources/lang/**,lang/**'
 
     steps:

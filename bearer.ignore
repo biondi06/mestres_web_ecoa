@@ -1,0 +1,8 @@
+{
+  "48134fa7470180fb74e33a5639fa459d_0": {
+    "author": "Daniel Biondi",
+    "comment": "Falso positivo (php_symfony_sql_injection, CWE-89) em app/Support/ArquivosPrivados.php: a chamada e Filesystem::delete() do Laravel, que apaga um ARQUIVO do disco/bucket, nao executa SQL. A regra casa qualquer metodo chamado delete() com valor vindo do banco e so aceita sanitizadores de banco (quote, setParameter), que nao se aplicam a arquivos. O risco real equivalente para arquivos (path traversal, CWE-22) esta mitigado: ArquivosPrivados::caminhoValido() so aceita 'videos/exercicios' ou 'fotos-perfil' + nome aleatorio + extensao, e o teste ArquivosPrivadosTest::test_caminho_adulterado_no_banco_nao_e_entregue_nem_apagado comprova o bloqueio. Revisar se a funcao apagar() mudar.",
+    "false_positive": true,
+    "ignored_at": "2026-11-13T06:00:00Z"
+  }
+}

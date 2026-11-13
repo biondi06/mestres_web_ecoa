@@ -42,6 +42,17 @@
                 </div>
             </header>
 
+            @if ($plano && $plano->metasAcompanhadas->isNotEmpty())
+                {{-- Progresso das metas: ver o avanço motiva a continuar praticando. Só leitura para a família. --}}
+                @php $metasAtingidas = $plano->metasAcompanhadas->filter->atingida()->count(); @endphp
+                <details class="familia-metas">
+                    <summary><i class="bi bi-flag" aria-hidden="true"></i>
+                        <span>Metas do tratamento: <strong>{{ $metasAtingidas }} de {{ $plano->metasAcompanhadas->count() }}</strong> {{ $metasAtingidas === 1 ? 'atingida' : 'atingidas' }}</span>
+                        <i class="bi bi-chevron-down familia-seta" aria-hidden="true"></i></summary>
+                    @include('plano-terapeutico._metas', ['plano' => $plano])
+                </details>
+            @endif
+
             @if (! $plano)
                 <x-estado-vazio icone="bi-hourglass-split" titulo="O plano ainda está sendo preparado"
                     texto="Assim que o fonoaudiólogo definir os exercícios, eles aparecem aqui." />

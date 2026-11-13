@@ -93,7 +93,7 @@ class HomeController extends Controller
         $inicioSemana = now()->startOfWeek()->toDateString();
 
         $criancas = Crianca::visiveisPara($usuario)
-            ->with(['planos' => fn ($q) => $q->where('status', 'ativo')->with('atribuicoes.exercicio.videos', 'fonoaudiologoResponsavel.usuario')])
+            ->with(['planos' => fn ($q) => $q->where('status', 'ativo')->with('atribuicoes.exercicio.videos', 'fonoaudiologoResponsavel.usuario', 'metasAcompanhadas')])
             ->withCount(['evolucoes as praticas_semana' => fn ($q) => $q->where('origem', RegistroEvolucao::ORIGEM_CASA)->where('data_registro', '>=', $inicioSemana)])
             ->orderBy('nome')
             ->get()

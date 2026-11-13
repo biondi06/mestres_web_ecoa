@@ -137,7 +137,7 @@ class CriancaController extends Controller
         $planoAtual = $crianca->planos->firstWhere('status', 'ativo') ?? $crianca->planos->first();
 
         if ($planoAtual) {
-            $planoAtual->load(['atribuicoes.exercicio.videos']);
+            $planoAtual->load(['atribuicoes.exercicio.videos', 'metasAcompanhadas']);
         }
 
         return view('crianca.show', [

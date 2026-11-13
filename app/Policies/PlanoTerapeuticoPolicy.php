@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Gate;
  *
  * Resumo:
  * - Ver o plano: quem pode ver a criança.
- * - Criar/editar plano e atribuir exercícios: fonoaudiólogo responsável.
+ * - Criar/editar plano, atribuir exercícios e marcar metas: fonoaudiólogo responsável.
  * - Comentar e registrar sessão: qualquer fonoaudiólogo vinculado (inclusive colaborador).
  * - Ver comentários: fonoaudiólogos vinculados e coordenação. O responsável
  *   legal não vê a discussão interna entre profissionais (minimização).
@@ -43,6 +43,16 @@ class PlanoTerapeuticoPolicy
     }
 
     public function atribuirExercicio(User $usuario, PlanoTerapeutico $plano): bool
+    {
+        return $this->update($usuario, $plano);
+    }
+
+    /**
+     * Marcar meta como atingida ou em andamento: decisão clínica de quem
+     * responde pelo plano (o mesmo que o edita). Colaborador e família veem
+     * o andamento, mas não o alteram.
+     */
+    public function acompanharMetas(User $usuario, PlanoTerapeutico $plano): bool
     {
         return $this->update($usuario, $plano);
     }

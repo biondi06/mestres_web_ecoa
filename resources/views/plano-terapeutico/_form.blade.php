@@ -30,6 +30,8 @@
 
 <div @class(['clinico-campo', 'com-erro' => $errors->has('metas')])>
     <label for="metas">Metas terapêuticas</label>
-    <textarea id="metas" name="metas" maxlength="2000" required>{{ old('metas', $plano->metas) }}</textarea>
+    <textarea id="metas" name="metas" maxlength="2000" required aria-describedby="metas-dica"
+              placeholder="Ex.:&#10;Produzir /r/ em palavras isoladas&#10;Produzir /r/ em frases curtas">{{ old('metas', $plano->metas) }}</textarea>
+    <div class="dica" id="metas-dica">Uma meta por linha. Cada linha vira uma meta que você marca como atingida na ficha da criança; ao editar, as metas que continuam iguais mantêm o andamento.</div>
     @error('metas') <div class="erro">{{ $message }}</div> @enderror
 </div>

@@ -3738,3 +3738,30 @@ body.com-gaveta { overflow: hidden; }
     .gaveta, .gaveta-fundo, .analitico-detalhar, .clinico-numero-seta, .grafico-dica { display: none !important; }
     .analitico-bloco { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
 }
+
+/* =========================================================
+   METAS COM ACOMPANHAMENTO (ficha da criança e painel da família)
+========================================================= */
+.metas-progresso { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; font-size: 14px; }
+.metas-progresso progress { flex: 1; max-width: 220px; height: 8px; accent-color: var(--serie-sessao); }
+.metas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.metas-lista li {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+}
+.metas-lista li > i { font-size: 18px; color: var(--muted); }
+.metas-lista li.atingida > i { color: var(--serie-sessao); }
+.metas-lista .texto { display: block; overflow-wrap: anywhere; }
+.metas-lista .situacao { display: block; font-size: 12.5px; color: var(--muted); }
+.metas-lista li.atingida .situacao { color: var(--serie-sessao); font-weight: 600; }
+.metas-lista form { margin: 0; }
+@media (max-width: 560px) {
+    .metas-lista li { grid-template-columns: auto 1fr; }
+    .metas-lista form { grid-column: 1 / -1; }
+}
+.familia-metas { margin: 4px 0 14px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.familia-metas summary { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 32px; list-style: none; }
+.familia-metas summary::-webkit-details-marker { display: none; }
+.familia-metas summary .familia-seta { margin-left: auto; }
+.familia-metas[open] summary { margin-bottom: 8px; }
+.familia-metas[open] .familia-seta { transform: rotate(180deg); }

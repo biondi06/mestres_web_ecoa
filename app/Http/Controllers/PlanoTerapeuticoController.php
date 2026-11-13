@@ -44,6 +44,7 @@ class PlanoTerapeuticoController extends Controller
             'fonoaudiologo_responsavel_id' => $request->user()->fonoaudiologo->id,
             'data_criacao' => now()->toDateString(),
         ]);
+        $plano->sincronizarMetas();
 
         AuditoriaLog::registrar('plano_criado', [
             'user_id' => $request->user()->id,
@@ -59,7 +60,7 @@ class PlanoTerapeuticoController extends Controller
         Gate::authorize('view', $plano);
 
         $usuario = $request->user();
-        $plano->load(['crianca', 'fonoaudiologoResponsavel.usuario', 'atribuicoes.exercicio.videos']);
+        $plano->load(['crianca', 'fonoaudiologoResponsavel.usuario', 'atribuicoes.exercicio.videos', 'metasAcompanhadas']);
 
         // Comentários internos só para quem pode vê-los (o responsável legal não).
         $comentarios = $usuario->can('verComentarios', $plano)
@@ -94,6 +95,7 @@ class PlanoTerapeuticoController extends Controller
         $this->garantirUmPlanoAtivo($plano->crianca, $dados['status'], $plano);
 
         $plano->update($dados + ['data_atualizacao' => now()->toDateString()]);
+        $plano->sincronizarMetas();
 
         AuditoriaLog::registrar('plano_atualizado', [
             'user_id' => $request->user()->id,

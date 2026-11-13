@@ -6,6 +6,7 @@ use App\Http\Controllers\ComentarioPlanoController;
 use App\Http\Controllers\CriancaController;
 use App\Http\Controllers\ExercicioController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MetaPlanoController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PlanoExercicioController;
 use App\Http\Controllers\PlanoTerapeuticoController;
@@ -64,6 +65,8 @@ Route::middleware(['auth', 'two_factor_required'])->group(function () {
             Route::post('/criancas/{crianca}/planos', [PlanoTerapeuticoController::class, 'store'])->name('planos.store');
             Route::get('/planos/{plano}/editar', [PlanoTerapeuticoController::class, 'edit'])->name('planos.edit');
             Route::put('/planos/{plano}', [PlanoTerapeuticoController::class, 'update'])->name('planos.update');
+            // Metas com acompanhamento (atingida / em andamento)
+            Route::put('/planos/{plano}/metas/{meta}', [MetaPlanoController::class, 'update'])->name('planos.metas.update');
 
             // Exercícios atribuídos ao plano e comentários colaborativos
             Route::post('/planos/{plano}/exercicios', [PlanoExercicioController::class, 'store'])->name('planos.exercicios.store');

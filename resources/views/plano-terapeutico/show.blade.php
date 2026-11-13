@@ -38,7 +38,7 @@
                     <dt>Fonemas-alvo</dt><dd><span class="clinico-fonema">{{ $plano->fonemas_alvo }}</span></dd>
                 </dl>
                 <h3 class="subtitulo">Metas</h3>
-                <p class="clinico-texto">{{ $plano->metas }}</p>
+                @include('plano-terapeutico._metas', ['plano' => $plano])
             </section>
 
             <section class="clinico-card">

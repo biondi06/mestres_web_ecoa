@@ -169,7 +169,7 @@
                                     @if ($planoAtual->data_atualizacao) · atualizado em {{ $planoAtual->data_atualizacao->format('d/m/Y') }} @endif</dd>
                             </dl>
                             <h3 class="subtitulo">Metas</h3>
-                            <p class="clinico-texto">{{ $planoAtual->metas }}</p>
+                            @include('plano-terapeutico._metas', ['plano' => $planoAtual, 'aba' => 'plano'])
                             <div class="clinico-acoes" style="margin-top:14px;">
                                 @can('update', $planoAtual)
                                     <a href="{{ route('planos.edit', $planoAtual) }}" class="clinico-btn secundario"><i class="bi bi-pencil" aria-hidden="true"></i> Editar plano</a>

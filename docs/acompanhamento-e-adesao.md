@@ -10,9 +10,10 @@ Cada funcionalidade é apresentada com a motivação, a regra implementada, as d
 
 1. [Fundamentação: por que adesão e acompanhamento](#1-fundamentação-por-que-adesão-e-acompanhamento)
 2. [Alerta de 14 dias sem registro](#2-alerta-de-14-dias-sem-registro)
-3. [Relação com a LGPD (Art. 11 e Art. 14)](#3-relação-com-a-lgpd-art-11-e-art-14)
-4. [Testes automatizados (evidências)](#4-testes-automatizados-evidências)
-5. [Referências](#5-referências)
+3. [Metas com acompanhamento](#3-metas-com-acompanhamento)
+4. [Relação com a LGPD (Art. 11 e Art. 14)](#4-relação-com-a-lgpd-art-11-e-art-14)
+5. [Testes automatizados (evidências)](#5-testes-automatizados-evidências)
+6. [Referências](#6-referências)
 
 ---
 
@@ -73,18 +74,70 @@ Implementada uma única vez em `App\Support\IndicadoresClinicos`:
 
 ---
 
-# 3. Relação com a LGPD (Art. 11 e Art. 14)
+# 3. Metas com acompanhamento
+
+## 3.1 O que muda para cada perfil
+
+| Perfil | O que vê / faz |
+|---|---|
+| Fonoaudiólogo responsável pelo caso | Escreve as metas no plano como antes, **uma por linha**. Na ficha da criança (aba Plano) e na página do plano, marca cada meta como **atingida** (com a data) ou a devolve para **em andamento** |
+| Fonoaudiólogo colaborador e coordenação | Veem o andamento ("2 de 3 metas atingidas", com a data de cada uma), sem os botões |
+| Responsável legal | No painel do celular, vê **"Metas do tratamento: 1 de 3 atingidas"**, que se abre na lista de metas, e o mesmo andamento na ficha da criança |
+
+## 3.2 Modelagem
+
+Tabela nova `metas_plano`: `plano_id`, `descricao` (**criptografada**, AES-256), `ordem` e `atingida_em` (nula enquanto a meta está em andamento).
+
+O texto das metas continua no plano (`plano_terapeuticos.metas`). As metas acompanhadas são **derivadas** dele por `PlanoTerapeutico::sincronizarMetas()`, chamado ao criar e ao editar o plano:
+
+- linha que já era meta mantém o andamento (só a ordem é ajustada; a comparação ignora maiúsculas e minúsculas);
+- linha nova entra como "em andamento";
+- meta que saiu do texto deixa de ser acompanhada;
+- marcadores de lista (hífen, marcador "•", "1." ou "2)") e linhas vazias são descartados; o limite é de 30 metas por plano.
+
+**Por que derivar do texto em vez de criar uma tela nova de cadastro de metas:** o fonoaudiólogo continua trabalhando do mesmo jeito, sem passo extra, e o histórico do plano (texto) continua sendo a fonte. Uma tela separada criaria duas fontes de verdade para a mesma informação clínica. A consequência, explicada na própria tela, é que **alterar o texto de uma meta a trata como meta nova**.
+
+**Comparação no PHP, não no SQL:** como a descrição é criptografada, o banco não consegue comparar textos. A comparação é feita depois de decifrar, o que é viável porque um plano tem poucas metas.
+
+## 3.3 Migração dos planos existentes
+
+A migration `2026_11_14_000001_create_metas_plano_table` **cria** a tabela e a **preenche** a partir do texto de cada plano já existente, com todas as metas "em andamento". Ela **não altera nem apaga** nenhum dado existente: o texto do plano fica intacto, o que é verificado em teste comparando o valor cifrado antes e depois.
+
+Se o texto de algum plano não puder ser decifrado (por exemplo, por ter sido gravado com outra `APP_KEY`), o plano fica sem metas acompanhadas e a tela mostra o texto original, como antes. A migration não interrompe o deploy por causa de um registro.
+
+A migration é **autocontida**: não usa o model, para continuar funcionando mesmo que o model mude no futuro.
+
+## 3.4 Decisões de segurança e privacidade
+
+**Só o responsável pelo caso marca metas** (`PlanoTerapeuticoPolicy::acompanharMetas`, igual a quem edita o plano). Declarar uma meta atingida é uma decisão clínica, e a responsabilização pelo plano é de um profissional (LGPD Art. 6º, X). Colaborador, coordenação e família veem o andamento, mas não o alteram.
+
+**A meta precisa pertencer ao plano da URL.** O controller confere `meta.plano_id === plano.id` antes de autorizar. Sem isso, um fonoaudiólogo poderia passar na URL o próprio plano (que ele pode editar) e o id de uma meta de **outra** criança, alterando um plano ao qual não tem acesso (IDOR, OWASP Top 10 A01). O teste `test_meta_de_outro_plano_na_url_da_404` cobre esse caso.
+
+**Criptografia em repouso.** A descrição da meta é dado de saúde, com o mesmo tratamento do texto de origem (Requisito 3).
+
+**Trilha de auditoria.** Cada marcação gera o evento `meta_atualizada` com o id do plano (uma chave só em `detalhes`, para não quebrar a cadeia de hash no MySQL).
+
+**A família vê, mas sem jargão.** No painel, o título é "Metas do tratamento". Ver o próprio progresso é um fator conhecido de motivação para manter a prática (SUGDEN *et al.*, 2016; WORLD HEALTH ORGANIZATION, 2003), e a família já tinha acesso ao texto das metas na ficha. Não há exposição nova de dado, só uma apresentação mais clara.
+
+**Acessibilidade.** O progresso usa o elemento nativo `<progress>` com `aria-label` ("Metas atingidas: 1 de 3"). Cada botão diz no nome acessível qual meta altera ("Marcar como atingida: Produzir /r/ em frases"), e a situação é escrita por extenso ("Atingida em 13/11/2026" / "Em andamento"), não indicada só pelo ícone ou pela cor.
+
+---
+
+# 4. Relação com a LGPD (Art. 11 e Art. 14)
 
 | Dispositivo | Como as funcionalidades atendem |
 |---|---|
 | **Art. 6º, I** (finalidade) | O alerta usa dados do diário para a finalidade para a qual foram coletados: acompanhar a terapia da criança |
-| **Art. 6º, III** (necessidade) | O alerta usa só datas; nenhum texto clínico é lido |
+| **Art. 6º, III** (necessidade) | O alerta usa só datas; nenhum texto clínico é lido. As metas não criam dado novo: estruturam o texto que já existia |
+| **Art. 6º, VII** (segurança) e **Art. 46** | Metas criptografadas em repouso; conferência de que a meta pertence ao plano (anti-IDOR) |
+| **Art. 6º, X** (responsabilização) | Só o fonoaudiólogo responsável marca metas; cada marcação vai para a auditoria encadeada |
 | **Art. 11, II, "f"** (tutela da saúde) | O alerta é visto só pelos profissionais de saúde vinculados ao caso e pela coordenação clínica |
-| **Art. 14, *caput*** (melhor interesse da criança) | O alerta existe para que a terapia da criança não fique parada sem que ninguém perceba |
+| **Art. 14, *caput*** (melhor interesse da criança) | O alerta existe para que a terapia da criança não fique parada sem que ninguém perceba; as metas mostram à família o avanço da criança |
+| **Art. 14, §6º** (linguagem acessível) | No painel da família: "Metas do tratamento: 1 de 3 atingidas" |
 
 ---
 
-# 4. Testes automatizados (evidências)
+# 5. Testes automatizados (evidências)
 
 | Regra | Teste |
 |---|---|
@@ -94,15 +147,25 @@ Implementada uma única vez em `App\Support\IndicadoresClinicos`:
 | Sem atraso, sem aviso | `AlertaSemRegistroTest::test_sem_criancas_atrasadas_nao_ha_aviso` |
 | Só as crianças do próprio fonoaudiólogo | `AlertaSemRegistroTest::test_alerta_mostra_so_as_criancas_do_proprio_fonoaudiologo` |
 | Coordenação usa a mesma regra | `AlertaSemRegistroTest::test_coordenacao_usa_a_mesma_regra` |
+| Uma meta por linha, sem marcadores | `MetasPlanoTest::test_separa_uma_meta_por_linha_sem_marcadores_nem_linhas_vazias` |
+| Metas criadas com o plano, criptografadas | `MetasPlanoTest::test_criar_o_plano_cria_as_metas_em_andamento_e_criptografadas` |
+| Marcar e desfazer, com auditoria | `MetasPlanoTest::test_responsavel_pelo_caso_marca_e_desfaz_meta_com_auditoria` |
+| Editar o plano mantém o andamento | `MetasPlanoTest::test_editar_o_plano_mantem_o_andamento_das_metas_que_continuam` |
+| Colaborador, coordenação e família não marcam | `MetasPlanoTest::test_so_o_responsavel_pelo_caso_marca_metas` |
+| Meta de outro plano na URL (anti-IDOR) | `MetasPlanoTest::test_meta_de_outro_plano_na_url_da_404` |
+| Família vê o progresso no painel | `MetasPlanoTest::test_familia_ve_o_progresso_das_metas_no_painel` |
+| Migration preenche sem alterar o plano | `MetasPlanoTest::test_migracao_cria_as_metas_dos_planos_que_ja_existiam_sem_alterar_o_plano` |
 
 ---
 
-# 5. Referências
+# 6. Referências
 
 BRASIL. **Lei nº 13.709, de 14 de agosto de 2018**. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018.
 
 SUGDEN, E.; BAKER, E.; MUNRO, N.; WILLIAMS, A. L. Involvement of parents in intervention for childhood speech sound disorders: a review of the evidence. **International Journal of Language & Communication Disorders**, v. 51, n. 6, p. 597-625, 2016.
 
 W3C. **Web Content Accessibility Guidelines (WCAG) 2.1**. W3C Recommendation, 2018. Critérios 1.4.1 (*Use of Color*), 1.4.3 (*Contrast — Minimum*) e 4.1.3 (*Status Messages*).
+
+OWASP FOUNDATION. **OWASP Top 10:2021** — A01 Broken Access Control. 2021.
 
 WORLD HEALTH ORGANIZATION. **Adherence to long-term therapies**: evidence for action. Geneva: WHO, 2003.

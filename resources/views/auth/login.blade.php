@@ -22,7 +22,7 @@
         </div>
 
         <div class="auth-form-group" style="display:flex; align-items:center; gap:8px;">
-            <input type="checkbox" name="remember" id="remember" style="width:auto;">
+            <input type="checkbox" name="remember" id="remember">
             <label for="remember" style="margin:0; font-weight:400;">Manter conectado</label>
         </div>
 

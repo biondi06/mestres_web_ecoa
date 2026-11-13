@@ -25,7 +25,7 @@
                 <img src="{{ asset('img/ecoa-icone.png') }}" alt="">
                 Ecoa<span>.</span>
             </a>
-            <nav class="nav-right" style="gap:28px;">
+            <nav class="nav-right landing-nav" style="gap:28px;" aria-label="Seções da página">
                 <a href="#ciclo" class="security-link" style="padding:0; background:none; border:none;"><span>Como funciona</span></a>
                 <a href="#recursos" class="security-link" style="padding:0; background:none; border:none;"><span>Recursos</span></a>
                 <a href="#perfis" class="security-link" style="padding:0; background:none; border:none;"><span>Para quem é</span></a>

@@ -62,13 +62,16 @@
     <p class="dica-pequena" style="margin-top:0;">Nenhum registro nesse período.</p>
 @endif
 @unless ($clicavel)
-    <table class="visualmente-oculto">
-        <caption>Registros por período</caption>
-        <thead><tr><th>Período</th><th>Sessões</th><th>Práticas em casa</th></tr></thead>
-        <tbody>
-            @foreach ($linhas as $linha)
-                <tr><td>{{ $linha['titulo'] }}</td><td>{{ $linha['sessoes'] }}</td><td>{{ $linha['casa'] }}</td></tr>
-            @endforeach
-        </tbody>
-    </table>
+    {{-- O div oculto (com overflow:hidden) recorta a tabela: uma tabela ignora width:1px e alargaria a página no celular. --}}
+    <div class="visualmente-oculto">
+        <table>
+            <caption>Registros por período</caption>
+            <thead><tr><th>Período</th><th>Sessões</th><th>Práticas em casa</th></tr></thead>
+            <tbody>
+                @foreach ($linhas as $linha)
+                    <tr><td>{{ $linha['titulo'] }}</td><td>{{ $linha['sessoes'] }}</td><td>{{ $linha['casa'] }}</td></tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
 @endunless

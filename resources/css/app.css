@@ -31,7 +31,15 @@
     --line-dark: rgba(244, 246, 242, 0.13);
 
     --muted: #68736d;
-    --muted-light: #8a938c;
+    /* Era #8a938c (3,2:1 sobre branco, abaixo do AA para texto pequeno).
+       Agora 4,9:1 sobre branco e 4,5:1 sobre o --paper. */
+    --muted-light: #67716b;
+
+    /* Borda de campos de formulário: 3,4:1 sobre branco (WCAG 1.4.11 pede 3:1
+       para o contorno de componentes; a anterior tinha 1,45:1). */
+    --borda-campo: #858e88;
+    --raio-campo: 10px;
+    --foco: 0 0 0 3px rgba(27, 94, 90, .28);
 
     --danger: #b3452f;
     --success: #2f7a4f;
@@ -3847,3 +3855,112 @@ body.com-gaveta { overflow: hidden; }
 .perfil-opcao { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; margin: 0; }
 .perfil-opcao input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
 .perfil-opcao small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+
+
+/* =========================================================
+   CAMADA DE ACESSIBILIDADE E RESPONSIVIDADE
+   (docs/usabilidade-e-acessibilidade.md)
+   Regras transversais, aplicadas por cima dos módulos:
+   contraste dos campos, alvos de toque, foco visível e telas de 360px.
+========================================================= */
+
+/* Campos: contorno com contraste 3:1 e foco bem visível em todo o sistema */
+.clinico-campo input[type=text], .clinico-campo input[type=email], .clinico-campo input[type=date],
+.clinico-campo input[type=search], .clinico-campo input[type=tel], .clinico-campo input[type=number],
+.clinico-campo input[type=file], .clinico-campo select, .clinico-campo textarea,
+input[type=password], .auth-form-group input:not([type=checkbox]):not([type=radio]), .auth-form-group select,
+.audit-filters input[type="text"], .audit-filters select {
+    border: 1px solid var(--borda-campo);
+    border-radius: var(--raio-campo);
+    min-height: 44px;
+    background-color: var(--white);
+    color: var(--ink);
+}
+.clinico-campo textarea { min-height: 96px; }
+.clinico-campo input:focus-visible, .clinico-campo select:focus-visible, .clinico-campo textarea:focus-visible,
+input[type=password]:focus-visible, .auth-form-group input:not([type=checkbox]):focus-visible, .auth-form-group select:focus-visible,
+.audit-filters input[type="text"]:focus-visible, .audit-filters select:focus-visible {
+    outline: 2px solid var(--teal-700); outline-offset: 1px; box-shadow: var(--foco); border-color: var(--teal-700);
+}
+.clinico-campo input[type=tel] { width: 100%; padding: 10px 12px; font: inherit; font-size: 14px; }
+::placeholder { color: #737d77; opacity: 1; }
+
+/* Caixas de seleção e opções: no mínimo 20px (sem passar por cima das regras
+   específicas dos módulos, por isso o :where, que tem especificidade zero). */
+:where(input[type=checkbox], input[type=radio]) {
+    width: 20px; height: 20px; accent-color: var(--teal-700); cursor: pointer; flex-shrink: 0;
+}
+
+/* Caixas que as telas antigas deixavam com o tamanho do navegador (13px) */
+.auth-form-group input[type=checkbox], .consent-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 1px; }
+
+/* Filtros e formulários das telas administrativas: mesmo rótulo das demais telas
+   e campos em largura total no celular */
+.audit-filters label { font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--ink); font-weight: 600; margin-bottom: 6px; }
+@media (max-width: 640px) {
+    .audit-filters > div { flex: 1 1 100%; }
+    .audit-filters input[type="text"], .audit-filters select { min-width: 0; width: 100%; }
+    .audit-filters > button, .audit-filters > a { flex: 1 1 auto; }
+}
+
+@media (max-width: 640px) {
+    .audit-stats, .audit-stats.four { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .audit-stat-card { padding: 12px; gap: 10px; }
+    .audit-pager { flex-wrap: wrap; gap: 10px; }
+}
+.audit-page-btn { white-space: nowrap; }
+
+/* Botões: em tela de toque, alvo mínimo de 44px (WCAG 2.5.5 / 2.5.8) */
+@media (pointer: coarse) {
+    .clinico-btn, .btn-ecoa, .btn-outline, .lgpd-btn, .audit-page-btn { min-height: 44px; }
+    .clinico-btn.pequeno { min-height: 40px; }
+    .app-trilha a { display: inline-block; padding: 6px 0; }
+}
+
+/* "Visualmente oculto" precisa vencer regras de largura dos campos
+   (ex.: .clinico-campo input[type=file] { width: 100% }), senão o campo
+   oculto alarga a página no celular. */
+.visualmente-oculto {
+    width: 1px !important; height: 1px !important; padding: 0 !important;
+    min-height: 0 !important; border: 0 !important;
+}
+
+/* Gaveta do analítico: fechada, sai da árvore de foco (o display:flex
+   anulava o atributo hidden e deixava os links focáveis fora da tela). */
+.gaveta[hidden], .gaveta-fundo[hidden] { display: none; }
+
+/* Abas: a lista rola na horizontal dentro do cartão, sem alargar a página */
+.abas { min-width: 0; max-width: 100%; }
+.abas-lista { max-width: 100%; -webkit-overflow-scrolling: touch; }
+.aba-painel { min-width: 0; }
+
+/* Tabelas internas (auditoria, convites, consentimentos): viram cartões no
+   celular, no mesmo padrão da .clinico-tabela (rótulo de cada célula em data-rotulo). */
+.tabela-responsiva { overflow-x: auto; }
+@media (max-width: 640px) {
+    .internal-table thead { display: none; }
+    .internal-table, .internal-table tbody { display: block; width: 100%; }
+    .internal-table tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .internal-table tr:last-child { border-bottom: 0; }
+    .internal-table td {
+        display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+        border: 0; padding: 4px 0; text-align: right; word-break: break-word;
+    }
+    .internal-table td[data-rotulo]::before {
+        content: attr(data-rotulo); flex: none; max-width: 45%;
+        color: var(--muted); font-size: 12px; font-weight: 600; text-align: left;
+    }
+    .internal-table td:empty { display: none; }
+    .internal-table td[colspan] { justify-content: flex-start; text-align: left; }
+    .convite-acoes { justify-content: flex-end; flex-wrap: wrap; }
+}
+
+/* Landing: no celular os links do menu ficavam vazios (o texto some em
+   telas pequenas), mas continuavam focáveis e alargavam a barra. As seções
+   continuam acessíveis rolando a página. */
+@media (max-width: 680px) { .landing-nav { display: none !important; } }
+
+/* Movimento reduzido: sem animações para quem pediu isso ao sistema */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

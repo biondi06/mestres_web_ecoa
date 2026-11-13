@@ -4011,6 +4011,20 @@ input[type=password]:focus-visible, .auth-form-group input:not([type=checkbox]):
 .clinico-grupo legend i { color: var(--teal-700); font-size: 16px; }
 .clinico-grupo-dica { margin: -6px 0 0; font-size: 13px; color: var(--muted); }
 
+/* Painel da família: cada exercício é uma linha inteira tocável. "Conseguiu
+   fazer certinho" só aparece depois de marcar o exercício (antes ficava
+   desabilitado na tela, o que confundia). Sem JS, tudo continua visível. */
+.familia-form .familia-checklist .item {
+    padding: 0; border: 1px solid rgba(22,35,31,.16); border-radius: 12px; background: var(--white);
+    transition: background .15s, border-color .15s;
+}
+.familia-form .familia-checklist .item:has(input[data-feito]:checked) { border-color: var(--teal-700); background: rgba(27,94,90,.06); }
+.familia-form .familia-checklist .item > label:first-child { min-height: 52px; padding: 12px 14px; cursor: pointer; font-size: 15px; }
+.familia-form .familia-checklist .item input[data-feito] { width: 24px; height: 24px; }
+.familia-form .familia-checklist .correto { min-height: 44px; padding: 0 14px 10px 48px; cursor: pointer; font-size: 14px; color: var(--ink); }
+.familia-form .familia-checklist .correto input[type=checkbox] { width: 22px; height: 22px; }
+.familia-form .familia-checklist .correto.desligado { display: none; }
+
 /* Movimento reduzido: sem animações para quem pediu isso ao sistema */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

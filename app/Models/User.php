@@ -16,7 +16,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'name',
     'email',
     'password',
-    'perfil',
+    // "perfil" fica de fora de propósito: ele define permissões, então nunca
+    // pode ser preenchido por atribuição em massa a partir de um formulário.
+    // Quem define perfil (convite, seeders) usa forceFill explicitamente.
 ])]
 #[Hidden([
     'password',

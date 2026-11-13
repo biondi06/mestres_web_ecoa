@@ -56,6 +56,17 @@ class AppServiceProvider extends ServiceProvider
 
         // Convites de acesso profissional: somente o administrador de TI.
         Gate::define('gerenciar-acessos', fn (User $usuario) => $usuario->perfil === Perfil::AdministradorTi->value);
+
+        // LGPD (arts. 11 e 14): dado de fala e desenvolvimento infantil é dado
+        // sensível de saúde. Só os perfis que atuam no cuidado da criança podem
+        // vê-lo. O Administrador de TI gerencia contas, mas NUNCA acessa dado
+        // clínico; conta sem perfil válido também não. Todas as Policies
+        // clínicas consultam este Gate antes de liberar qualquer leitura.
+        Gate::define('acessar-dados-clinicos', fn (User $usuario) => in_array(
+            $usuario->perfilEnum(),
+            [Perfil::Fonoaudiologo, Perfil::CoordenadorClinico, Perfil::ResponsavelLegal],
+            true
+        ));
     }
 
     /**

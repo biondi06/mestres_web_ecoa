@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Perfil;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -47,6 +49,40 @@ class Crianca extends Model
     public function evolucoes(): HasMany
     {
         return $this->hasMany(RegistroEvolucao::class);
+    }
+
+    /**
+     * Crianças que um usuário pode ver. É a ÚNICA regra de visibilidade do
+     * sistema: as listagens usam este escopo e a CriancaPolicy também, então
+     * o que aparece na lista e o que pode ser aberto nunca divergem.
+     *
+     * - Coordenador Clínico: todas (visão geral, somente leitura).
+     * - Fonoaudiólogo: só as vinculadas a ele (crianca_fonoaudiologo).
+     * - Responsável Legal: só as próprias.
+     * - Administrador de TI (ou sem perfil): nenhuma — nunca vê dado clínico.
+     */
+    public function scopeVisiveisPara(Builder $consulta, User $usuario): Builder
+    {
+        return match ($usuario->perfilEnum()) {
+            Perfil::CoordenadorClinico => $consulta,
+            Perfil::Fonoaudiologo => $consulta->whereHas(
+                'fonoaudiologos',
+                fn (Builder $f) => $f->where('fonoaudiologos.usuario_id', $usuario->id)
+            ),
+            Perfil::ResponsavelLegal => $consulta->whereHas(
+                'responsavel',
+                fn (Builder $r) => $r->where('usuario_id', $usuario->id)
+            ),
+            default => $consulta->whereRaw('1 = 0'),
+        };
+    }
+
+    /** Papel do usuário (fonoaudiólogo) neste caso: 'responsavel', 'colaborador' ou null. */
+    public function papelDoFonoaudiologo(User $usuario): ?string
+    {
+        return $this->fonoaudiologos()
+            ->where('fonoaudiologos.usuario_id', $usuario->id)
+            ->value('crianca_fonoaudiologo.papel');
     }
 
     /** Idade em anos completos, calculada na hora (não é gravada). */

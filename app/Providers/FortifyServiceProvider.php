@@ -6,12 +6,14 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Http\Responses;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Contracts;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -21,7 +23,16 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Respostas próprias do fluxo de autenticação: notificações claras em
+        // cada situação, sem revelar se um e-mail tem cadastro
+        // (docs/notificacoes-de-autenticacao.md).
+        $this->app->singleton(Contracts\LoginResponse::class, Responses\LoginResponse::class);
+        $this->app->singleton(Contracts\TwoFactorLoginResponse::class, Responses\TwoFactorLoginResponse::class);
+        $this->app->singleton(Contracts\RegisterResponse::class, Responses\RegisterResponse::class);
+        $this->app->singleton(Contracts\LogoutResponse::class, Responses\LogoutResponse::class);
+        $this->app->bind(Contracts\LockoutResponse::class, Responses\LockoutResponse::class);
+        $this->app->bind(Contracts\SuccessfulPasswordResetLinkRequestResponse::class, Responses\PedidoDeRecuperacaoResponse::class);
+        $this->app->bind(Contracts\FailedPasswordResetLinkRequestResponse::class, Responses\PedidoDeRecuperacaoResponse::class);
     }
 
     /**

@@ -124,6 +124,11 @@ class AppServiceProvider extends ServiceProvider
                 'email' => $event->credentials[Fortify::username()] ?? null,
             ]);
         });
+
+        // Aviso de "sessão expirada" (App\Support\SessaoExpirada): marca o
+        // navegador ao entrar e desmarca ao sair de propósito.
+        Event::listen(fn (Login $event) => \App\Support\SessaoExpirada::marcar());
+        Event::listen(fn (\Illuminate\Auth\Events\Logout $event) => \App\Support\SessaoExpirada::esquecer());
     }
 
     /**

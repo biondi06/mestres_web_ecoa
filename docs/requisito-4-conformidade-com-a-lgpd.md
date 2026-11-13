@@ -108,7 +108,16 @@ A tela `/meus-dados` (`LgpdController@meusDados`) exibe ao usuário logado todos
 
 ## 5.2 Exportação (4.9)
 
-O botão "Exportar meus dados" gera um arquivo `.json` com os dados do usuário e seus consentimentos, para download imediato (`LgpdController@exportar`).
+O botão "Exportar meus dados" gera um arquivo de texto (`.txt`, UTF-8, legível no Bloco de Notas) com os dados da conta e o histórico de consentimentos, para download imediato (`LgpdController@exportar`). Senhas e segredos de autenticação nunca entram no arquivo, e cada exportação é registrada na trilha de auditoria (`lgpd_exportacao`).
+
+**Responsável legal: dados da criança representada.** Pelo Art. 14 da LGPD, os direitos da criança são exercidos por quem detém o poder familiar ou pelo responsável legal. Por isso a exportação do responsável inclui também, para cada criança ligada à conta:
+
+- nome e data de nascimento;
+- cada plano terapêutico (situação, data, fonoaudiólogo responsável, dificuldade, fonemas-alvo, **metas com o andamento** de cada uma e exercícios atribuídos);
+- o diário de evolução completo (data, origem sessão ou casa, quem registrou, exercícios feitos e se foram feitos corretamente, observações);
+- as **comunicações**: se o lembrete semanal por e-mail está ligado e as semanas em que foi enviado.
+
+Fica de fora a **discussão interna** entre os profissionais (comentários do plano), que a família também não vê no sistema: a exportação entrega exatamente o que o titular já pode acessar, nem mais, nem menos (Art. 18, II e V). Crianças de outras famílias nunca aparecem, porque a consulta parte das crianças ligadas ao próprio responsável. Teste: `ExportacaoLgpdTest`.
 
 ## 5.3 Exclusão (4.10)
 
@@ -126,7 +135,7 @@ Titular solicita acesso/exportação/exclusão
 Autenticação obrigatória (só o próprio titular acessa seus dados)
         |
         v
-   /meus-dados (consulta)  --->  /meus-dados/exportar (download JSON)
+   /meus-dados (consulta)  --->  /meus-dados/exportar (download .txt)
         |
         v
    Revogar consentimento (marca revogado_em)
@@ -159,7 +168,7 @@ docs/evidencias/
 |---|---|
 | Checkbox de consentimento no cadastro | `lgpd_consentimento_cadastro.png` |
 | Tela "Meus Dados" com histórico de consentimento | `lgpd_meus_dados.png` |
-| Download do JSON exportado | `lgpd_exportacao.png` |
+| Download do arquivo exportado | `lgpd_exportacao.png` |
 | Consentimento revogado (status na tela) | `lgpd_revogacao.png` |
 | Confirmação de exclusão de dados | `lgpd_exclusao.png` |
 

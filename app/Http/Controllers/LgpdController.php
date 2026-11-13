@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Perfil;
 use App\Models\AuditoriaLog;
 use App\Models\Consentimento;
+use App\Models\RegistroEvolucao;
+use App\Models\ResponsavelLegal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -91,6 +94,12 @@ class LgpdController extends Controller
             $linhas[] = '';
         }
 
+        // Responsável legal: também os dados das crianças que ele representa
+        // (LGPD art. 14 + art. 18, II e V) e as comunicações recebidas.
+        if ($user->temPerfil(Perfil::ResponsavelLegal) && $user->responsavelLegal) {
+            array_push($linhas, ...$this->exportacaoDaFamilia($user->responsavelLegal, $linha));
+        }
+
         $linhas[] = str_repeat('=', 60);
         $linhas[] = 'Senhas e segredos de autenticação nunca fazem parte desta exportação.';
 
@@ -105,6 +114,81 @@ class LgpdController extends Controller
             'Content-Type' => 'text/plain; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="meus-dados-ecoa-' . \App\Support\FusoHorario::formatar(now(), 'Ymd-His') . '.txt"',
         ]);
+    }
+
+    /**
+     * Parte da exportação que só o responsável legal recebe.
+     *
+     * Traz o MESMO conteúdo que a família já vê na ficha da criança: dados da
+     * criança, planos (com metas e andamento), exercícios e o diário de
+     * evolução. Fica de fora a discussão interna entre os profissionais, que
+     * a família também não vê no sistema (PlanoTerapeuticoPolicy::verComentarios).
+     *
+     * @return array<int, string>
+     */
+    private function exportacaoDaFamilia(ResponsavelLegal $responsavel, string $linha): array
+    {
+        $data = fn ($d) => $d ? $d->format('d/m/Y') : '-';
+        $linhas = ['CRIANÇAS SOB A SUA RESPONSABILIDADE', $linha];
+
+        $criancas = $responsavel->criancas()->orderBy('nome')->with([
+            'planos' => fn ($q) => $q->orderBy('data_criacao')->with(['metasAcompanhadas', 'atribuicoes.exercicio', 'fonoaudiologoResponsavel.usuario']),
+            'evolucoes' => fn ($q) => $q->orderBy('data_registro')->orderBy('id')->with(['relator', 'exerciciosRealizados.exercicio']),
+        ])->get();
+
+        if ($criancas->isEmpty()) {
+            $linhas[] = 'Nenhuma criança ligada a esta conta.';
+            $linhas[] = '';
+        }
+
+        foreach ($criancas as $crianca) {
+            $linhas[] = 'Criança: '.$crianca->nome;
+            $linhas[] = 'Data de nascimento: '.$data($crianca->data_nascimento);
+            $linhas[] = '';
+
+            foreach ($crianca->planos as $i => $plano) {
+                $linhas[] = '  Plano '.($i + 1).' ('.$plano->status.', criado em '.$data($plano->data_criacao).')';
+                $linhas[] = '    Fonoaudiólogo responsável: '.($plano->fonoaudiologoResponsavel?->usuario?->name ?? '-');
+                $linhas[] = '    Dificuldade: '.$plano->tipo_dificuldade;
+                $linhas[] = '    Fonemas-alvo: '.$plano->fonemas_alvo;
+                $linhas[] = '    Metas:';
+                foreach ($plano->metasAcompanhadas as $meta) {
+                    $linhas[] = '      - '.$meta->descricao.' ['.($meta->atingida() ? 'atingida em '.$data($meta->atingida_em) : 'em andamento').']';
+                }
+                if ($plano->metasAcompanhadas->isEmpty()) {
+                    $linhas[] = '      '.$plano->metas;
+                }
+                $linhas[] = '    Exercícios: '.($plano->atribuicoes->map(fn ($a) => $a->exercicio?->nome)->filter()->implode(', ') ?: '-');
+                $linhas[] = '';
+            }
+
+            $linhas[] = '  Diário de evolução ('.$crianca->evolucoes->count().' registros)';
+            foreach ($crianca->evolucoes as $registro) {
+                $feitos = $registro->exerciciosRealizados
+                    ->map(fn ($e) => ($e->exercicio?->nome ?? 'exercício').($e->realizado_corretamente ? ' (correto)' : ''))
+                    ->implode(', ');
+                $linhas[] = '    '.$data($registro->data_registro).' · '.($registro->origem === RegistroEvolucao::ORIGEM_CASA ? 'em casa' : 'sessão')
+                    .' · por '.($registro->relator?->name ?? 'conta removida');
+                if ($feitos !== '') {
+                    $linhas[] = '      Exercícios: '.$feitos;
+                }
+                if ($registro->observacoes) {
+                    $linhas[] = '      Observações: '.$registro->observacoes;
+                }
+            }
+            $linhas[] = '';
+        }
+
+        $lembretes = $responsavel->lembretesEnviados()->orderBy('semana')->get();
+        array_push($linhas,
+            'COMUNICAÇÕES',
+            $linha,
+            'Lembrete semanal por e-mail: '.($responsavel->lembrete_semanal ? 'ligado' : 'desligado'),
+            'Lembretes enviados: '.($lembretes->isEmpty() ? 'nenhum' : $lembretes->map(fn ($l) => 'semana de '.$data($l->semana))->implode('; ')),
+            '',
+        );
+
+        return $linhas;
     }
 
     // 4.4 / 4.7 — Novo consentimento (nunca reativa o registro revogado)

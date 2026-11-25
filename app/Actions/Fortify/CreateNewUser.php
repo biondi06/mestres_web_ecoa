@@ -3,9 +3,12 @@
 namespace App\Actions\Fortify;
 
 use App\Enums\Perfil;
+use App\Models\AdministradorTi;
 use App\Models\AuditoriaLog;
 use App\Models\Consentimento;
 use App\Models\ConviteAcesso;
+use App\Models\CoordenadorClinico;
+use App\Models\Fonoaudiologo;
 use App\Models\ResponsavelLegal;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +76,18 @@ class CreateNewUser implements CreatesNewUsers
                     'user_id' => $usuario->id,
                     'detalhes' => ['perfil' => $perfil->value],
                 ]);
+
+                // Cada perfil profissional tem a sua tabela de dados próprios
+                // (mesma regra do UsuarioController::alterarPerfil). Sem esse
+                // registro, o fonoaudiólogo convidado não conseguia cadastrar
+                // criança (erro 500). O CRFa ainda não é conhecido aqui: fica
+                // vazio e é pedido em "Meu perfil".
+                match ($perfil) {
+                    Perfil::Fonoaudiologo => Fonoaudiologo::firstOrCreate(['usuario_id' => $usuario->id], ['registro_profissional' => '']),
+                    Perfil::CoordenadorClinico => CoordenadorClinico::firstOrCreate(['usuario_id' => $usuario->id]),
+                    Perfil::AdministradorTi => AdministradorTi::firstOrCreate(['usuario_id' => $usuario->id]),
+                    default => null,
+                };
 
                 // Responsável convidado por um fonoaudiólogo: liga a conta nova
                 // aos cadastros de responsável que esperavam por ela (pode ser
